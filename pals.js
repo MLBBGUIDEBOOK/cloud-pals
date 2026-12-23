@@ -23,6 +23,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
  let HX=1.04,HY=.88,HZ=.93;const on=(x,y,out=0)=>[x,y,Math.sqrt(Math.max(0,1-(x/HX)**2-(y/HY)**2))*HZ+out];
 
  function make(L,opt={}){
+  if(byId(L.pal).v==='croaks')return Frog.asPal(L);
   low=!!opt.low;const NO={v:'none'},P=byId(L.pal).v,KN=KIN[P],C=byId(L.outfit)||{v:null},H=byId(L.hat)||NO,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=byId(L.specs)||NO,K=byId(L.back)||NO,SU=byId(L.suit)||NO,SH=byId(L.shoes)||NO,HE=byId(L.held)||NO,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
   [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout',ph=h==='phones';
   const fur=mat(C.v||KN[0]),pale=mat(KN[2]),scarf=mat(C.v?C.w:KN[1]),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
@@ -815,6 +816,8 @@ const Account=(()=>{
     if(u&&(await Local.logIn(n,p)).ok){const old=disk.get('lobby@'+u.id);if(old&&sum(old)!==sum(r.save||'{}')){disk.set('lobby@'+r.id,old);note(r.id,{rev:-1,mark:'x'})}Local.moved(u.name,r.id)}return{ok:true}}
    if(u){const l=await Local.logIn(n,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}
    return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That password is not right')},
+  // the official account is set up once, with a code that only works one time
+  async claim(c,p){const r=await rpc('claim',{c,p:await pre(p)});return r.e?says(r,'That code is not right, or it is too old'):seat(r)?{ok:true,code:r.code}:FULL},
   async reset(n,c,p){const h=await pre(p),r=await rpc('reset',{n,c,p:h}),u=Local.has(n);if(!r.e)return seat(r)?{ok:true,code:r.code}:FULL;if(u){const l=await Local.reset(n,c,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That recovery code is not right')},
   // the player who is already in with a device account types the password once, and it moves online
   async lift(p){const u=me&&!me.s&&Local.has(me.name);if(!u)return{ok:false,why:WHY.bad};const l=await Local.logIn(u.name,p);return l.ok?move(u,await pre(p)):l},
