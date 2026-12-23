@@ -699,10 +699,9 @@ const Names=(()=>{
 })();
 // ==== Accounts ====
 // Everything about usernames, passwords and whose save is whose lives here.
-// Local is the "service": today it keeps accounts in this browser. To make usernames unique for everyone,
-// write another object with the same functions (free, signUp, logIn, reset, change, newCode, rename) that
-// talks to an online service, and put it in place of Local in the last line. Nothing else has to change.
-// The real password is never saved, sent or written to the console: only a salted, slow hash of it is kept.
+// Cloud is the online service: the server checks every login, name and save. Local keeps accounts in this browser only:
+// it holds the accounts from before, and helps out when there is no internet. A Local account moves online after one login.
+// The real password never leaves this device: it is scrambled here first, and the server scrambles it again with its own salt.
 const Account=(()=>{
  const enc=new TextEncoder(),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>Uint8Array.from((String(h).match(/../g)||[]).map(x=>parseInt(x,16)));
  const random=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -727,14 +726,14 @@ const Account=(()=>{
  const same=(a,b)=>{let d=a.length^b.length;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i%(b.length||1));return d===0};
  const seal=async t=>{const salt=hex(random(16)),n=crypto.subtle&&!Account.plainJS?310000:100000;return{salt,n,hash:await slow(t,salt,n)}},opens=async(t,l)=>!!l&&same(await slow(t,l.salt,l.n),l.hash);
  // ---- the rules ----
- const RESERVED=/^(admin|administrator|moderator|mod|support|official|system|staff|owner|developer|cloudpals?|player)_*\d*$/i;
- const nameSays=v=>Names.check(v)||(RESERVED.test(v)?'That username is kept for the game':'');
+ const RESERVED=/^(admin|administrator|moderator|mod|support|official|system|staff|owner|developer|cloudpals?|player)_*\d*$/i,FROG=/[ckxq]+r+[ou]+h*[ae]+h*[ckxq]|[ck]rowak|s*[ckxq]+a+o+r+[ckxq]|m(iste)?r+[ckxq]+r+[oua]+[ckxq]/,plain=v=>v.toLowerCase().replace(/_/g,'').replace(/[01345789]/g,c=>'oieastbg'['01345789'.indexOf(c)]);
+ const nameSays=v=>Names.check(v)||(RESERVED.test(v)||FROG.test(plain(v))?'That username is kept for the game':'');
  const len=p=>[...p].length;
  const passSays=(p,name)=>{if(len(p)<8)return'Use at least 8 characters';if(/^(.)\1*$/.test(p)||/^(12345678|123456789|1234567890|password\d*|qwertyuiop?|abcdefgh\w?|iloveyou\d*)$/i.test(p))return'That one is too easy to guess';if(name&&p.toLowerCase()===name.toLowerCase())return'Don\u2019t use your username as your password';for(let i=0;i<p.length;i+=1900)if(Names.rude(p.slice(i,i+2000)))return'Please pick a friendlier password';return''};
  const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=()=>{for(;;){const s=[...random(16)].map(b=>ABC[b%32]).join('');if(!Names.rude(s))return s.match(/..../g).join('-')}},tidy=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');
- // ---- the service on this device ----
+ // ---- accounts on this device ----
  const Local=(()=>{
-  const all=()=>{try{const x=JSON.parse(disk.get('cp_accounts')||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return{}}},put=a=>disk.set('cp_accounts',JSON.stringify(a)),key=n=>n.toLowerCase(),user=n=>{const a=all(),k=key(n);return Object.prototype.hasOwnProperty.call(a,k)?a[k]:null};
+  const all=()=>{try{const x=JSON.parse(disk.get('cp_accounts')||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return{}}},put=a=>disk.set('cp_accounts',JSON.stringify(a)),key=n=>n.toLowerCase(),user=n=>{const a=all(),k=key(n);const u=Object.prototype.hasOwnProperty.call(a,k)?a[k]:null;return u&&!u.moved?u:null};
   const edit=(n,f)=>{const a=all(),u=a[key(n)];if(!u)return false;f(u);return put(a)};
   const TRIES=5,REST=30000;
   // counts wrong tries before checking, so closing the page in the middle doesn't give a free one
@@ -743,34 +742,90 @@ const Account=(()=>{
    edit(n,q=>{if(q.until&&q.until<=Date.now()){q.until=0;q.wrong=0}q.wrong=(q.wrong||0)+1;if(q.wrong>=TRIES)q.until=Date.now()+REST});
    if(await test(u)){edit(n,q=>{q.wrong=0;q.until=0});return{ok:true,id:u.id,name:u.name}}
    const v=user(n);l=v?wait(v):0;return l?{ok:false,wait:l}:{ok:false,why:bad+(TRIES-v.wrong===1?'. One try left':''),left:TRIES-v.wrong}}
-  return{online:false,
-   free:async n=>!user(n),
-   async signUp(n,pass){if(user(n))return{ok:false,taken:true};const c=code(),[p,r]=await Promise.all([seal(pass),seal(tidy(c))]);const a=all();if(a[key(n)])return{ok:false,taken:true};const id=hex(random(8));a[key(n)]={id,name:n,pass:p,code:r,made:Date.now(),wrong:0,until:0};if(!put(a))return{ok:false,why:'This browser is out of space for saves'};return{ok:true,id,name:n,code:c}},
+  return{has:user,moved:(n,id)=>edit(n,u=>{u.moved=id}),
+   async signUp(n,pass){if(user(n))return{ok:false,taken:true};const c=code(),[p,r]=await Promise.all([seal(pass),seal(tidy(c))]);const a=all();if(user(n))return{ok:false,taken:true};const id=hex(random(8));a[key(n)]={id,name:n,pass:p,code:r,made:Date.now(),wrong:0,until:0};if(!put(a))return{ok:false,why:'This browser is out of space for saves'};return{ok:true,id,name:n,code:c}},
    logIn:(n,pass)=>guarded(n,u=>opens(pass,u.pass),'That password is not right'),
    async reset(n,c,pass){const r=await guarded(n,u=>opens(tidy(c),u.code),'That recovery code is not right');if(!r.ok)return r;const k=code(),[p,q]=await Promise.all([seal(pass),seal(tidy(k))]);edit(n,u=>{u.pass=p;u.code=q});return{...r,code:k}},
    async change(n,old,pass){const r=await guarded(n,u=>opens(old,u.pass),'That is not your password now');if(!r.ok)return r;const p=await seal(pass);edit(n,u=>{u.pass=p});return r},
    async newCode(n,pass){const r=await guarded(n,u=>opens(pass,u.pass),'That password is not right');if(!r.ok)return r;const c=code(),q=await seal(tidy(c));edit(n,u=>{u.code=q});return{...r,code:c}},
-   async rename(n,to){const a=all(),u=a[key(n)];if(!u)return{ok:false};if(key(n)!==key(to)&&a[key(to)])return{ok:false,taken:true};delete a[key(n)];u.name=to;a[key(to)]=u;return{ok:put(a)}},
-   byId:id=>Object.values(all()).find(u=>u&&u.id===id)||null}})();
- const Service=Local;
+   async rename(n,to){const a=all(),u=a[key(n)];if(!u)return{ok:false};if(key(n)!==key(to)&&user(to))return{ok:false,taken:true};delete a[key(n)];u.name=to;a[key(to)]=u;return{ok:put(a)}},
+   byId:id=>Object.values(all()).find(u=>u&&u.id===id&&!u.moved)||null}})();
+ // ---- the online service ----
+ const URL0='https://roooybcogubkwndyxzkq.supabase.co',KEY='sb_publishable_A7OtFF3tcaVRRYzpNJodkQ_3-8YYiU4';
+ let skew=+disk.get('cp_skew')||0;const stamp=r=>{if(r&&r.now){const n=Date.parse(r.now);if(n){skew=n-Date.now();disk.set('cp_skew',String(skew));disk.set('cp_seen',String(n))}}return r};
+ async function rpc(f,a,quick){const c=typeof AbortController!=='undefined'?new AbortController():null,t=c&&setTimeout(()=>c.abort(),quick?5000:12000),body=JSON.stringify(a);try{const r=await fetch(`${URL0}/rest/v1/rpc/ca_${f}`,{method:'POST',signal:c&&c.signal,keepalive:!!quick&&body.length<60000,headers:{apikey:KEY,'content-type':'application/json'},body});if(!r.ok)return{e:'down'};const j=await r.json();return j&&typeof j==='object'?stamp(j):{e:'down'}}catch(e){return{e:'down'}}finally{clearTimeout(t)}}
+ const pre=p=>slow(p,'436c6f75642050616c732062792074686520736b79',20000);
+ const WHY={down:'Can\u2019t reach the game server. Check your internet and try again',slow:'That was a lot at once. Try again later',rude:'Please pick a friendlier username',private:'Keep your real name, birthday and contacts private',kept:'That username is kept for the game',name:'Use 5 to 20 letters, numbers or _',bad:'That didn\u2019t work. Try again',who:'Please log in again',off:'This account is taking a break right now',unclaimed:'This account is not ready yet'};
+ const says=(r,wrong)=>r.e==='wait'?{ok:false,wait:r.w}:r.e==='taken'?{ok:false,taken:true}:{ok:false,e:r.e,why:r.e==='wrong'?wrong:r.e==='off'&&r.why?`This account is taking a break: ${r.why}`:WHY[r.e]||WHY.bad,field:['rude','private','kept','name','none'].includes(r.e)?'name':''};
+ // what this device knows about each online account: its session, and which online save it saw last
+ const recs=()=>{try{const x=JSON.parse(disk.get('cp_online')||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return{}}},rec=id=>{const a=recs();return Object.prototype.hasOwnProperty.call(a,id)?a[id]:null},note=(id,o)=>{const a=recs();a[id]={...a[id],...o};disk.set('cp_online',JSON.stringify(a))};
+ // a short summary of how far a save is. Two saves with the same summary are the same game
+ const sum=t=>{try{const o=JSON.parse(t);return[o.xp,o.coins,o.dia,o.tdia,(o.own||[]).length,o.wins,o.races,o.trophies,o.tickets,o.tok,o.rollN,o.tut].map(x=>+x||0).join(',')}catch(e){return''}};
  // ---- who is playing here ----
- let me=null;{const id=disk.get('cp_who'),u=id&&Service.byId(id);if(u)me={id:u.id,name:u.name}}
+ let me=null;{const id=disk.get('cp_who'),r=id&&rec(id),u=id&&!r&&Local.byId(id);if(r&&r.s)me={id,name:r.n,s:r.s,official:!!r.official};else if(u)me={id:u.id,name:u.name}}
  const slot=()=>me?'lobby@'+me.id:'lobby';
- return{plainJS:false,solid,online:Service.online,nameSays,passSays,slow,code,
-  get me(){return me},free:Service.free,
+ const FULL={ok:false,why:'This browser is out of space for saves'};
+ // after a login the online save comes to this device, unless this device has progress the server hasn't seen
+ function seat(r){const id=r.id,k='lobby@'+id,had=disk.get(k),old=rec(id),mine=had&&old&&sum(had)!==old.mark;if(!mine){if(r.save&&!disk.set(k,r.save))return false;note(id,{rev:r.rev,mark:r.save?sum(r.save):''})}note(id,{n:r.n,s:r.s,official:!!r.official});disk.set('cp_who',id);return true}
+ // a device account becomes an online one. The old copy stays behind as a spare
+ let held=null;
+ async function move(u,p,name){const k='lobby@'+u.id,save=disk.get(k)||'{}';let t=null;try{t=JSON.parse(save).net.t}catch(e){}const r=await rpc('signup',{n:name||u.name,p,t:/^[0-9a-f]{64}$/.test(t||'')?t:null,save});
+  if(r.e){if(['taken','rude','private','kept','name'].includes(r.e)){held={u,p};return{ok:true,pick:true,why:r.e==='taken'?'':WHY[r.e]}}return says(r)}
+  if(!disk.set('lobby@'+r.id,save))return FULL;note(r.id,{n:r.n,s:r.s,rev:r.rev,mark:sum(save)});try{for(const q of Object.keys(localStorage))if(q.startsWith(k+':'))disk.set('lobby@'+r.id+q.slice(k.length),localStorage.getItem(q))}catch(e){}
+  Local.moved(u.name,r.id);disk.set('cp_who',r.id);held=null;if(me)me={id:r.id,name:r.n,s:r.s};return{ok:true,code:r.code,name:r.n}}
+ // ---- keeping the save online ----
+ let frozen=false,sent=null,timer=0,going=null,state='',again=0;
+ const hear=[];const tell=k=>{state=k;for(const f of hear)f(k)};
+ const later=ms=>{clearTimeout(timer);timer=setTimeout(()=>push(),ms||20000)};
+ function put(t){if(frozen)return true;const ok=me?disk.set(slot(),t):false;if(ok&&me.s&&t!==sent&&!timer)later();return ok}
+ const push=q=>going?q?going:going.then(()=>push()):(going=push1(q).finally(()=>{going=null}));
+ async function push1(quick,mine){clearTimeout(timer);timer=0;if(!me||!me.s||frozen||state==='two')return{ok:false};const id=me.id,t=disk.get(slot());if(!t||t===sent&&!mine)return{ok:true};const w=rec(id)||{};if(!(w.rev>=0)&&!mine)return check();
+  note(id,{tried:[...new Set([...(Array.isArray(w.tried)?w.tried:[]),sum(t)])].slice(-6)});const r=await rpc('save',{s:me.s,rev:w.rev||0,save:t,mine:!!mine},quick);if(!me||me.id!==id)return{ok:false};if(!r.e){sent=t;again=0;note(id,{rev:r.rev,mark:sum(t),tried:[]});tell('ok');const n=disk.get(slot());if(n!==t)later();return{ok:true}}
+  return met(r,t)}
+ // the answer was not a plain yes
+ function met(r,t){if(r.e==='down'||r.e==='slow'){tell('away');later(Math.min(300000,30000*++again));return{ok:false,e:r.e}}if(r.e==='who'||r.e==='off'){note(me.id,{s:null});disk.del('cp_who');frozen=true;tell(r.e==='off'?'off':'who');Account.reason=r.why||'';return{ok:false,e:r.e}}
+  if(r.e==='rev'){if(typeof Game!=='undefined'&&Game.on&&!Game.demo){later(15000);return{ok:false,e:'busy'}}const w=rec(me.id)||{};if(!r.save)return push1(false,true);
+   // nothing new there: it is what we saw last, or our own upload whose answer got lost when the page closed
+   {const q=sum(r.save);if(q===w.mark||Array.isArray(w.tried)&&w.tried.includes(q)){if(q===sum(t)){take(r);return{ok:false,e:'new'}}note(me.id,{rev:r.rev,mark:q});tell('ok');return push1()}}if(sum(t)===w.mark||sum(t)===sum(r.save)){take(r);return{ok:false,e:'new'}}Account.two={here:t,there:r.save,rev:r.rev,at:r.at};tell('two');return{ok:false,e:'two'}}return{ok:false,e:r.e}}
+ const take=r=>{if(!disk.set(slot(),r.save))return;note(me.id,{rev:r.rev,mark:sum(r.save)});frozen=true;tell('new')};
+ // asks the server for news when the game opens
+ async function check(){if(!me||!me.s||frozen)return'';const w=rec(me.id)||{},r=await rpc('load',{s:me.s,rev:Number.isFinite(w.rev)?w.rev:-1});if(r.e){met(r,disk.get(slot()));return state}
+  me.official=!!r.official;me.must=!!r.must;note(me.id,{n:r.n,official:me.official});if(r.n!==me.name){me.name=r.n;tell('name')}
+  if(r.rev===w.rev||!r.save){if(!r.save)note(me.id,{rev:r.rev});tell('ok');later(1500);return'ok'}
+  met({e:'rev',rev:r.rev,save:r.save,at:r.at},disk.get(slot())||'{}');return state}
+ if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);else if(me&&me.s&&state==='away')push()});addEventListener('pagehide',()=>push(true));addEventListener('online',()=>push())}
+ return{plainJS:false,solid,nameSays,passSays,slow,code,rpc,sum,two:null,reason:'',on:f=>hear.push(f),get state(){return state},get online(){return!!(me&&me.s)},get session(){return me&&me.s||null},
+  // the time on the server, so changing the clock of the phone doesn't help. Never earlier than a time we already saw
+  now:()=>Math.max(Date.now()+skew,+disk.get('cp_seen')||0),
+  get me(){return me},
+  async free(n){if(Local.has(n))return false;const r=await rpc('free',{n,t:S.net&&S.net.t||null},true);return r.e==='taken'?false:!(r.e&&r.e!=='down'&&r.e!=='slow')||{why:WHY[r.e]}},
   // the save of whoever is logged in; before that, the save from before accounts, if there is one
-  read:()=>disk.get(slot()),write:t=>me?disk.set(slot(),t):false,old:()=>!me&&!!disk.get('lobby'),
+  read:()=>disk.get(slot()),write:put,old:()=>!me&&!!disk.get('lobby'),push,check,
+  freeze(){frozen=true},
+  // two saves: keep the one on this device, or the one from the server. The other one is put aside, not thrown away
+  async keepOne(k){const x=Account.two;if(!x)return false;if(k==='here'){state='';note(me.id,{rev:x.rev});const r=await push1(false,true);if(!r.ok){Account.two=x;state='two';return false}Account.two=null;return true}disk.set(slot()+':spare',x.here);take({save:x.there,rev:x.rev});Account.two=null;return true},
   // bigger things that may be thrown away, kept beside the save
   side:(k,v)=>!me?null:v===undefined?disk.get(slot()+':'+k):disk.set(slot()+':'+k,v),
   // a new account takes over the old save. It is copied and checked first, and a spare copy stays behind
-  async signUp(n,p,save){const r=await Service.signUp(n,p);if(!r.ok)return r;const had=disk.get('lobby'),was=me;me={id:r.id,name:r.name};if(!disk.set(slot(),save)){me=was;return{ok:false,why:'This browser is out of space for saves'}}if(had){disk.set('cp_oldsave',had);disk.del('lobby')}disk.set('cp_who',r.id);return r},
-  async logIn(n,p){const r=await Service.logIn(n,p);if(r.ok)disk.set('cp_who',r.id);return r},
-  async reset(n,c,p){const r=await Service.reset(n,c,p);if(r.ok)disk.set('cp_who',r.id);return r},
-  change:(old,p)=>Service.change(me.name,old,p),newCode:p=>Service.newCode(me.name,p),
-  async rename(to){const r=await Service.rename(me.name,to);if(r.ok)me.name=to;return r},
-  logOut(){disk.del('cp_who');me=null},
+  async signUp(n,p,save){if(Local.has(n))return{ok:false,taken:true};let r=await rpc('signup',{n,p:await pre(p),t:S.net&&S.net.t||null,save}),home=false;if(r.e==='down'){home=true;r=await Local.signUp(n,p);if(!r.ok)return r}else if(r.e)return says(r);
+   const had=disk.get('lobby'),was=me;me={id:r.id,name:r.n||r.name,...(home?{}:{s:r.s})};if(!disk.set(slot(),save)){me=was;return FULL}if(!home){note(r.id,{n:r.n,s:r.s,rev:r.rev,mark:sum(save)});sent=save}if(had){disk.set('cp_oldsave',had);disk.del('lobby')}disk.set('cp_who',r.id);return{ok:true,code:r.code,home}},
+  async logIn(n,p){const h=await pre(p),r=await rpc('login',{n,p:h}),u=Local.has(n);
+   if(!r.e){if(!r.save&&r.rev===0)r.save='';if(!seat(r))return FULL;
+    // the same player also has an account on this device from before: if that save is another one, the player picks
+    if(u&&(await Local.logIn(n,p)).ok){const old=disk.get('lobby@'+u.id);if(old&&sum(old)!==sum(r.save||'{}')){disk.set('lobby@'+r.id,old);note(r.id,{rev:-1,mark:'x'})}Local.moved(u.name,r.id)}return{ok:true}}
+   if(u){const l=await Local.logIn(n,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}
+   return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That password is not right')},
+  async reset(n,c,p){const h=await pre(p),r=await rpc('reset',{n,c,p:h}),u=Local.has(n);if(!r.e)return seat(r)?{ok:true,code:r.code}:FULL;if(u){const l=await Local.reset(n,c,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That recovery code is not right')},
+  // the player who is already in with a device account types the password once, and it moves online
+  async lift(p){const u=me&&!me.s&&Local.has(me.name);if(!u)return{ok:false,why:WHY.bad};const l=await Local.logIn(u.name,p);return l.ok?move(u,await pre(p)):l},
+  async liftAs(name){if(!held)return{ok:false,why:WHY.bad};if(Local.has(name)&&name.toLowerCase()!==held.u.name.toLowerCase())return{ok:false,taken:true};const k=held,r=await move(k.u,k.p,name);return r.pick?{ok:false,taken:!r.why,why:r.why}:r},
+  async change(old,p){if(!me.s)return Local.change(me.name,old,p);const r=await rpc('secret',{s:me.s,old:await pre(old),p:await pre(p)});return r.e?says(r,'That is not your password now'):{ok:true}},
+  async newCode(p){if(!me.s)return Local.newCode(me.name,p);const r=await rpc('secret',{s:me.s,old:await pre(p)});return r.e?says(r,'That password is not right'):{ok:true,code:r.code}},
+  async rename(to){if(!me.s){if(Local.has(to)&&to.toLowerCase()!==me.name.toLowerCase())return{ok:false,taken:true};const r=await Local.rename(me.name,to);if(r.ok)me.name=to;return r}const r=await rpc('rename',{s:me.s,n:to});if(r.e)return says(r);me.name=r.n;me.must=false;note(me.id,{n:r.n});return{ok:true}},
+  // saves first, then ends the session. every: on all devices
+  async logOut(every){let safe=true;if(me&&me.s){if(going)await going;const p=await push1();safe=p.ok;const r=await rpc('out',{s:me.s,every:!!every});if(every&&r.e)return{ok:false,why:WHY.down};note(me.id,{s:null})}frozen=true;disk.del('cp_who');me=null;return{ok:true,safe}},
   // three free names close to what was typed
-  async ideas(v){const b=(v||'').replace(/[^A-Za-z0-9_]/g,'').replace(/_+$/,'').slice(0,15),out=[],seen=new Set([v.toLowerCase()]),add=async n=>{const k=n.toLowerCase();if(out.length<3&&!seen.has(k)&&!nameSays(n)&&await Service.free(n)){seen.add(k);out.push(n)}};
+  async ideas(v){const b=(v||'').replace(/[^A-Za-z0-9_]/g,'').replace(/_+$/,'').slice(0,15),out=[],seen=new Set([v.toLowerCase()]),add=async n=>{const k=n.toLowerCase();if(out.length<3&&!seen.has(k)&&!nameSays(n)&&await Account.free(n)===true){seen.add(k);out.push(n)}};
    if(b&&!Names.rude(b))for(let i=0;i<14&&out.length<3;i++)await add([()=>b+(2+Math.floor(Math.random()*97)),()=>b+'_'+['Star','Cloud','Pal','Puff'][i%4],()=>['Happy','Lucky','Super','Jolly'][i%4]+b[0].toUpperCase()+b.slice(1)][i%3]());
    for(let i=0;i<60&&out.length<3;i++)await add(Names.make(new Set()));return out}};
 })();
