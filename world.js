@@ -169,7 +169,7 @@ const Game=(()=>{
   if(G.type==='race')return[...W.order,...P.filter(c=>!c.done).sort(G.deep?(a,b)=>a.out-b.out||a.y-b.y:(a,b)=>a.out-b.out||a.z-b.z)];
   if(G.type==='last'){const f=G.tie?(a,b)=>G.tie(a,b,W)||t(a,b):t;return[...P.filter(c=>!c.out).sort(f),...[...W.outs].sort((a,b)=>b.outAt-a.outAt||f(a,b))]}
   if(G.type==='team'){const w=G.lead(W);return[...P].sort((a,b)=>(b.team===w)-(a.team===w)||t(a,b))}return[...P].sort(t)}
- W.far=afar;W.grab=c=>c.grab=.45;W.rank=rank;W.score=(c,n)=>{if(afar(c))return;c.score+=n;c.at=W.time};
+ W.far=afar;W.veil=o=>{o.material=veil(o.material);return o};W.grab=c=>c.grab=.45;W.rank=rank;W.score=(c,n)=>{if(afar(c))return;c.score+=n;c.at=W.time};
  // ---- a round from start to finish ----
  function phaseTo(p){W.phase=phase=p;phaseT=0}
  // a big hit sends your hat flying. It lands, waits, and pops back on. Only the look changes, never the pal's size
