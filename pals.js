@@ -1,4 +1,6 @@
 const $=i=>document.getElementById(i),T=window.THREE,SNACK_PICS=['apple','cookie','donut','melon','ice','cupcake'];
+// what the owner of the game has turned off for a while: 'item:h5', 'game:sumo', 'map:sumo/1'
+const OFF=new Set(),isOff=id=>OFF.size>0&&OFF.has('item:'+id),gameOn=id=>!OFF.size||!OFF.has('game:'+id),mapOn=(id,i)=>!OFF.size||!OFF.has(`map:${id}/${i}`);
 // ==== Models: every pal, hat, pet and cloud is built here ====
 const Pals=(()=>{
  if(!T)return{};
@@ -24,6 +26,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
  let HX=1.04,HY=.88,HZ=.93;const on=(x,y,out=0)=>[x,y,Math.sqrt(Math.max(0,1-(x/HX)**2-(y/HY)**2))*HZ+out];
 
  function make(L,opt={}){
+  if(OFF.size&&!make.raw){L={...L};for(const k in L)if(isOff(L[k]))L[k]=START[k]||EMPTY[k]}
   low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=byId(L.hat)||NO,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=byId(L.specs)||NO,K=byId(L.back)||NO,SU=byId(L.suit)||NO,SH=byId(L.shoes)||NO,HE=byId(L.held)||NO,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
   [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout',ph=h==='phones';
   const fur=mat(C.v||KN[0]),pale=mat(KN[2]),scarf=mat(C.v?C.w:KN[1]),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
@@ -139,7 +142,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   if(o.fan)o.fan.rotation.z=-t*(3+Math.min(1,sp)*14);if(o.spin)o.spin.rotation.y=t*.7;if(o.key)o.key.rotation.z=t*2.4;
   if(o.flap)o.flap.forEach(g=>g.rotation.y=g.s*(.35+Math.sin(t*(5+Math.min(1,sp+Math.abs(vy)*.2)*13))*.3));
  }
- function pet(id,pw){
+ function pet(id,pw){if(OFF.size&&!make.raw){if(isOff(id))id='p0';if(isOff(pw))pw='pw0'}
   const Q=byId(id),v=Q?Q.v:'none';if(v==='none')return null;low=false;const g=group(0,0,0),m=mat(Q.w),dark=mat('#3d2114',{roughness:.2}),blush=mat('#ff8f9c'),gold=mat('#ffd45e'),sky=mat('#a9e4fa',{transparent:true,opacity:.88});let z=.27,fx=0,fy=0;
   if(v==='star'){add(shape('star',.24),m,0,0,-.07,g).scale.setScalar(.31);z=.095}
   if(v==='cloud'){[[0,.06,.29],[-.27,-.04,.22],[.27,-.04,.22],[-.12,-.09,.2],[.12,-.09,.2]].forEach(([x,y,r])=>ball(r,m,x,y,0,g));z=.27}
@@ -175,7 +178,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   o.pet=pet(L.pet,L.petw);if(o.pet){delete o.pet.wings;bake(o.pet,m);o.pet.scale.setScalar(1.25);o.root.add(o.pet)}o.repaint=q=>o.root.traverse(x=>{if(x.isMesh&&x.material.keep)x.material=q});return o}
  // small: build something with fewer triangles. pack: joins everything that never moves by itself into one piece
  const small=f=>{const o=low;low=true;try{return f()}finally{low=o}},pack=(g,skip=[],m)=>{g.updateMatrixWorld(true);const l=[],walk=o=>{if(skip.includes(o)||!o.visible)return;if(o.isMesh){const M=o.material;if(!M.transparent&&M.isMeshStandardMaterial&&!(M.emissive&&M.emissive.getHex())&&!M.vertexColors)l.push(o)}o.children.slice().forEach(walk)};walk(g);if(l.length<2)return g;const q=new T.Group();g.add(q);q.updateMatrixWorld(true);for(const o of l){if(o===g)continue;const kids=o.children.slice();for(const k of kids)o.parent.attach(k);q.attach(o)}bake(q,m||paint);return g};
- return{small,pack,seg,arc,topAt:(x,z)=>cloudTop(x,z)-cloudTop(0,.1)+.01,make,pet,cloud,racer,bake,free,paint,quick,sway,KIN,mat,col,add,ball,orb,bit,group,shape,petal,tube};
+ return{raw(f){make.raw=true;try{return f()}finally{make.raw=false}},small,pack,seg,arc,topAt:(x,z)=>cloudTop(x,z)-cloudTop(0,.1)+.01,make,pet,cloud,racer,bake,free,paint,quick,sway,KIN,mat,col,add,ball,orb,bit,group,shape,petal,tube};
 })();
 // ==== Gear: the models for hats, glasses, back items, outfits, shoes, held items, pets and clouds that came with version 2 ====
 // Each function gets X: the pal's sizes and the building tools, so every item is shaped to the pal wearing it.
@@ -1032,6 +1035,7 @@ const Account=(()=>{
  async function slow(pass,saltHex,rounds){const salt=unhex(saltHex),t=pass.normalize('NFKC');const c=typeof crypto!=='undefined'&&crypto.subtle;if(c&&!Account.plainJS)try{const k=await c.importKey('raw',enc.encode(t),'PBKDF2',false,['deriveBits']);return hex(new Uint8Array(await c.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:rounds},k,256)))}catch(e){}return slowJS(t,salt,rounds)}
  const same=(a,b)=>{let d=a.length^b.length;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i%(b.length||1));return d===0};
  const seal=async t=>{const salt=hex(random(16)),n=crypto.subtle&&!Account.plainJS?310000:100000;return{salt,n,hash:await slow(t,salt,n)}},opens=async(t,l)=>!!l&&same(await slow(t,l.salt,l.n),l.hash);
+ const endsAt=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
  // ---- the rules ----
  const RESERVED=/^(admin|administrator|moderator|mod|support|official|system|staff|owner|developer|cloudpals?|player)_*\d*$/i,FROG=/[ckxq]+r+[ou]+h*[ae]+h*[ckxq]|[ck]rowak|s*[ckxq]+a+o+r+[ckxq]|m(iste)?r+[ckxq]+r+[oua]+[ckxq]/,plain=v=>v.toLowerCase().replace(/_/g,'').replace(/[01345789]/g,c=>'oieastbg'['01345789'.indexOf(c)]);
  const nameSays=v=>Names.check(v)||(RESERVED.test(v)||FROG.test(plain(v))?'That username is kept for the game':'');
@@ -1059,11 +1063,11 @@ const Account=(()=>{
    byId:id=>Object.values(all()).find(u=>u&&u.id===id&&!u.moved)||null}})();
  // ---- the online service ----
  const URL0='https://roooybcogubkwndyxzkq.supabase.co',KEY='sb_publishable_A7OtFF3tcaVRRYzpNJodkQ_3-8YYiU4';
- let skew=+disk.get('cp_skew')||0;const stamp=r=>{if(r&&r.now){const n=Date.parse(r.now);if(n){skew=n-Date.now();disk.set('cp_skew',String(skew));disk.set('cp_seen',String(n))}}return r};
+ let skew=+disk.get('cp_skew')||0;const stamp=r=>{if(r&&typeof r.now==='string'){const n=Date.parse(r.now);if(n){skew=n-Date.now();disk.set('cp_skew',String(skew));disk.set('cp_seen',String(n))}}return r};
  async function rpc(f,a,quick){const c=typeof AbortController!=='undefined'?new AbortController():null,t=c&&setTimeout(()=>c.abort(),quick?5000:12000),body=JSON.stringify(a);try{const r=await fetch(`${URL0}/rest/v1/rpc/ca_${f}`,{method:'POST',signal:c&&c.signal,keepalive:!!quick&&body.length<60000,headers:{apikey:KEY,'content-type':'application/json'},body});if(!r.ok)return{e:'down'};const j=await r.json();return j&&typeof j==='object'?stamp(j):{e:'down'}}catch(e){return{e:'down'}}finally{clearTimeout(t)}}
  const pre=p=>slow(p,'436c6f75642050616c732062792074686520736b79',20000);
  const WHY={down:'Can\u2019t reach the game server. Check your internet and try again',slow:'That was a lot at once. Try again later',rude:'Please pick a friendlier username',private:'Keep your real name, birthday and contacts private',kept:'That username is kept for the game',name:'Use 5 to 20 letters, numbers or _',bad:'That didn\u2019t work. Try again',who:'Please log in again',off:'This account is taking a break right now',unclaimed:'This account is not ready yet'};
- const says=(r,wrong)=>r.e==='wait'?{ok:false,wait:r.w}:r.e==='taken'?{ok:false,taken:true}:{ok:false,e:r.e,why:r.e==='wrong'?wrong:r.e==='off'&&r.why?`This account is taking a break: ${r.why}`:WHY[r.e]||WHY.bad,field:['rude','private','kept','name','none'].includes(r.e)?'name':''};
+ const says=(r,wrong)=>r.e==='wait'?{ok:false,wait:r.w}:r.e==='taken'?{ok:false,taken:true}:{ok:false,e:r.e,why:r.e==='wrong'?wrong:r.e==='off'&&r.why?`This account is taking a break: ${r.why}. ${r.till?`It ends ${endsAt(r.till)}`:'It has no end date'}. Your progress is safe`:WHY[r.e]||WHY.bad,field:['rude','private','kept','name','none'].includes(r.e)?'name':''};
  // what this device knows about each online account: its session, and which online save it saw last
  const recs=()=>{try{const x=JSON.parse(disk.get('cp_online')||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return{}}},rec=id=>{const a=recs();return Object.prototype.hasOwnProperty.call(a,id)?a[id]:null},note=(id,o)=>{const a=recs();a[id]={...a[id],...o};disk.set('cp_online',JSON.stringify(a))};
  // a short summary of how far a save is. Two saves with the same summary are the same game
@@ -1090,7 +1094,7 @@ const Account=(()=>{
   note(id,{tried:[...new Set([...(Array.isArray(w.tried)?w.tried:[]),sum(t)])].slice(-6)});const r=await rpc('save',{s:me.s,rev:w.rev||0,save:t,mine:!!mine},quick);if(!me||me.id!==id)return{ok:false};if(!r.e){sent=t;again=0;note(id,{rev:r.rev,mark:sum(t),tried:[]});if(Number.isFinite(r.lx)){Account.lx=r.lx;tell('lx')}tell('ok');const n=disk.get(slot());if(n!==t)later();return{ok:true}}
   return met(r,t)}
  // the answer was not a plain yes
- function met(r,t){if(r.e==='down'||r.e==='slow'){tell('away');later(Math.min(300000,30000*++again));return{ok:false,e:r.e}}if(r.e==='who'||r.e==='off'){note(me.id,{s:null});disk.del('cp_who');frozen=true;tell(r.e==='off'?'off':'who');Account.reason=r.why||'';return{ok:false,e:r.e}}
+ function met(r,t){if(r.e==='down'||r.e==='slow'){tell('away');later(Math.min(300000,30000*++again));return{ok:false,e:r.e}}if(r.e==='who'||r.e==='off'){note(me.id,{s:null});disk.del('cp_who');frozen=true;Account.reason=r.why?r.why+(r.till?`. It ends ${endsAt(r.till)}`:'. It has no end date'):'';tell(r.e==='off'?'off':'who');return{ok:false,e:r.e}}
   if(r.e==='rev'){if(typeof Game!=='undefined'&&Game.on&&!Game.demo){later(15000);return{ok:false,e:'busy'}}const w=rec(me.id)||{};if(!r.save)return push1(false,true);
    // nothing new there: it is what we saw last, or our own upload whose answer got lost when the page closed
    {const q=sum(r.save);if(q===w.mark||Array.isArray(w.tried)&&w.tried.includes(q)){if(q===sum(t)){take(r);return{ok:false,e:'new'}}note(me.id,{rev:r.rev,mark:q});tell('ok');return push1()}}if(sum(t)===w.mark||sum(t)===sum(r.save)){take(r);return{ok:false,e:'new'}}Account.two={here:t,there:r.save,rev:r.rev,at:r.at};tell('two');return{ok:false,e:'two'}}return{ok:false,e:r.e}}

@@ -1021,12 +1021,12 @@ GAMES.push(
  still(W){posed(this,W,(c,i)=>{c.s={op:1,ld:0,pt:0};c.x=(i-1.5)*4.4;c.z=2+i%2*3;c.y=[4.2,6.2,3.4,5.4][i]},50)},
  press(c,W){const q=c.s;if(q.ld||W.s.ph!=='fly')return;q.op=q.op?0:1;q.pt=.2;W.say(c,q.op?'open':'close',{v:.6})},
  lift(W){const n=W.players.length;W.players.forEach((c,i)=>{const p=this.spawn((i+W.s.r*3)%n,n);W.puff(c.x,c.y+.7,c.z,4,false);c.x=c.px=p[0];c.z=c.pz=p[2];c.y=c.py=17;c.vx=c.vz=c.vy=0;c.on=null;c.stun=0;const q=c.s;q.op=1;q.ld=0;q.r=rnd(1.6,3.6);q.p=null;q.go=rnd(6,14)})},
- step(dt,W,run){const s=W.s,M=W.M;if(W.phase==='count'||W.phase==='how'||W.phase==='fly')for(const c of W.players){c.vx=c.vz=0;c.y=17+Math.sin(W.clock*2+c.x)*.15;c.vy=26*dt;c.on=null}
-  if(run){s.t-=dt;if(s.ph==='wait'){for(const c of W.players){c.vy=26*dt;c.y+=(17-c.y)*.1}if(s.t<0){s.ph='fly';s.t=9.4;W.say(W.me,'woosh')}}
+ step(dt,W,run){const s=W.s,M=W.M;if(W.phase==='count'||W.phase==='how'||W.phase==='fly')for(const c of W.players){c.vx=c.vz=0;c.y=17+Math.sin(W.clock*2+c.x)*.15;c.vy=26*W.gk*dt;c.on=null}
+  if(run){s.t-=dt;if(s.ph==='wait'){for(const c of W.players){c.vy=26*W.gk*dt;c.y+=(17-c.y)*.1}if(s.t<0){s.ph='fly';s.t=9.4;W.say(W.me,'woosh')}}
    else if(s.ph==='fly'){if(M.wind&&(s.w-=dt)<0){s.w=2.8;s.wt=any([-1,1])*rnd(2,3.4);W.say(W.me,'woosh',{v:.6})}s.wx+=((s.wt||0)-s.wx)*Math.min(1,dt*2);
     if(s.t<0||W.players.every(c=>c.s.ld)){s.ph='rest';s.t=1.5;s.r++}}
    else if(s.t<0&&s.r<this.ROUNDS){this.lay(W);this.lift(W);s.ph='wait';s.t=.9;W.big(s.r===this.ROUNDS-1?'Last drop!':`Drop ${s.r+1}`,'',800)}
-   if(s.ph==='fly')for(const c of W.players){const q=c.s;q.pt=Math.max(0,(q.pt||0)-dt);if(q.ld)continue;const v=c.stun>0?-2:q.op?-2.7:-10;c.vy+=(v-c.vy)*Math.min(1,dt*(q.op?7:4))+26*dt;c.x+=s.wx*dt*(q.op?1:.25);if(!q.op){c.vx*=1-dt*2.4;c.vz*=1-dt*2.4}
+   if(s.ph==='fly')for(const c of W.players){const q=c.s;q.pt=Math.max(0,(q.pt||0)-dt);if(q.ld)continue;const v=c.stun>0?-2:q.op?-2.7:-10;c.vy+=(v-c.vy)*Math.min(1,dt*(q.op?7:4))+26*W.gk*dt;c.x+=s.wx*dt*(q.op?1:.25);if(!q.op){c.vx*=1-dt*2.4;c.vz*=1-dt*2.4}
     for(const e of s.cl)if(c.safe<=0&&Math.hypot(c.x-e.x,c.z-e.z)<1.6&&Math.abs(c.y+.6-e.y)<1.2){c.vy=7;c.stun=.35;c.safe=.9;W.say(c,'boing',{v:.7});W.puff(c.x,c.y,c.z,6,false,'#ffffff');if(c===W.me)W.big('Boing!','',500)}
     for(const e of s.st)if(e.on&&Math.hypot(c.x-e.x,c.z-e.z)<1.15&&Math.abs(c.y+.7-e.y)<1.15){e.on=0;W.score(c,1);W.say(c,'coin',{v:.5});W.puff(e.x,e.y,e.z,5,true);if(c===W.me)W.big('+1','',400)}
     if(c.y<=.5||c.on){q.ld=1;let b=null;for(const p of s.p)if(!p.tk&&Math.hypot(p.x-c.x,p.z-c.z)<p.r+.12&&(!b||p.v>b.v))b=p;if(!q.op){W.knock(c,rnd(-4,4),7,rnd(-4,4),.9);W.say(c,'bonk');W.puff(c.x,.4,c.z,9,false);if(c===W.me){W.shake(.4);W.big('Bonk!','Open it before you land',900)}}else if(b){W.score(c,b.v);W.say(c,b.v===5?'crown':'pair');W.puff(c.x,.6,c.z,6+b.v*2,true);if(b.v>2){b.tk=1}if(c===W.me)W.big(`+${b.v}`,b.v===5?'Gold target!':'',800)}else{W.say(c,'land');if(c===W.me)W.big('Missed','',700)}}}
@@ -1239,7 +1239,7 @@ GAMES.push(
    if(c.safe<=0)for(const e of s.ob){if(Math.abs(e.z-q.z)>1.2)continue;const X=e.x+(e.ox||0),Yy=e.y+(e.oy||0);let h=0;if(e.k==='bar')h=e.v?Math.abs(q.x-X)<1.1&&Math.abs(q.y+.4-Yy)<6.4:Math.abs(q.y+.4-Yy)<.95&&Math.abs(q.x-X)<6.6;else if(e.k==='zap')h=Math.hypot(q.x-X,q.y+.4-e.y)<2;else h=Math.abs(q.x-e.x)<(e.y-q.y)/e.H*e.R+.5;if(h){W.knock(c,(q.x>=X?1:-1)*7,2,3,.45);W.say(c,e.k==='zap'?'buzz':'bonk',{v:.8});c.safe=1.3}}
    if(q.z<s.z1-1){q.fly=0;q.land=1;c.x=q.x;c.y=Math.max(s.ey+.05,q.y);c.z=q.z;c.vz=-9;c.vx=q.vx*.4;c.vy=-2;c.stun=0;W.say(c,'land');continue}
    if(q.z<s.z1+16){const u=1-(q.z-s.z1)/16;q.y+=(s.ey+.9-q.y)*Math.min(1,dt*(2+u*5));q.x+=clamp(-q.x*u*1.2,-5,5)*dt}
-   c.x=q.x-c.vx*dt;c.z=q.z-c.vz*dt;c.y=q.y;c.vy=26*dt;c.on=null;q.ex=q.x;if(c===W.me&&(s.w=(s.w||0)-dt)<0){s.w=q.bo>0?.05:.2;W.puff(c.x,c.y+.1,c.z+1.2,1,q.bo>0,'#ffffff')}}
+   c.x=q.x-c.vx*dt;c.z=q.z-c.vz*dt;c.y=q.y;c.vy=26*W.gk*dt;c.on=null;q.ex=q.x;if(c===W.me&&(s.w=(s.w||0)-dt)<0){s.w=q.bo>0?.05:.2;W.puff(c.x,c.y+.1,c.z+1.2,1,q.bo>0,'#ffffff')}}
   this.ringDraw(W);const m=W.me,r=s.r[m.s.ri||0];s.nx.visible=!!(r&&m.s.fly);if(r){s.nx.position.set(r.x,r.y,r.z);s.nx.scale.setScalar(r.R*(1+Math.sin(W.clock*6)*.05))}},
  pose(c,o,dt,W){const q=c.s;if(!q.fly||c.done)return;const R=o.root.rotation;R.y=Math.PI;if(c.stun>.05){o.pivot.rotation.x=0;R.z=W.clock*9;return}o.pivot.rotation.set(1.05,0,0);R.z=clamp(q.vx*.06,-.6,.6);o.arms[0].rotation.set(0,0,-1.75);o.arms[1].rotation.set(0,0,1.75);for(const l of o.legs)l.rotation.x=.25},
  draw(W){const s=W.s;W.players.forEach((c,i)=>{const p=c.o.root.position,q=c.s,f=q.fly&&!c.done&&!W.bye;setQ(s.o,i,setQ.p.set(f?p.x:p.x+.9,W.bye?-90:f?p.y-.12:c.y+.45,p.z),setQ.q.setFromEuler(new T.Euler(f?clamp(-q.vy*.05,-.4,.4):0,Math.PI,f?clamp(q.vx*.06,-.6,.6):0,'YXZ')),f?1:.55)})},
@@ -1696,7 +1696,7 @@ GAMES.push(
  dive1(c,W){const q=c.s;if(q.ko)return;c.cool=.45;c.vy=-6.4;q.kick=.4;q.dn=.5;W.say(c,'whoosh',{v:.5})},
  bub(W,x,y,z,k){const s=W.s,b=s.b[s.bi=((s.bi||0)+1)%44];b.x=x;b.y=y;b.z=z;b.s=k},
  step(dt,W,run){const s=W.s,M=W.M,TOP=this.TOP;s.w.position.y=TOP+Math.sin(W.clock*1.4)*.05;
-  for(const c of W.players){const q=c.s;if(!q||q.a===undefined){if(W.phase!=='end'){c.vy=0;c.y=7.4+Math.sin(W.clock*2+c.luck*6)*.08}continue}q.cd=Math.max(0,q.cd-dt);q.kick=Math.max(0,(q.kick||0)-dt);q.dn=Math.max(0,(q.dn||0)-dt);if(W.far(c))continue;c.vy+=26*dt;if(!c.on)c.vy+=(-1.5-c.vy)*Math.min(1,dt*(q.dn>0?.6:1.5));else c.vy=0;
+  for(const c of W.players){const q=c.s;if(!q||q.a===undefined){if(W.phase!=='end'){c.vy=0;c.y=7.4+Math.sin(W.clock*2+c.luck*6)*.08}continue}q.cd=Math.max(0,q.cd-dt);q.kick=Math.max(0,(q.kick||0)-dt);q.dn=Math.max(0,(q.dn||0)-dt);if(W.far(c))continue;c.vy+=26*W.gk*dt;if(!c.on)c.vy+=(-1.5-c.vy)*Math.min(1,dt*(q.dn>0?.6:1.5));else c.vy=0;
    if(q.ko){c.vy=5.2;c.vx*=.9;c.vz*=.9;c.on=null;if(c.y>TOP-1)q.ko=0}
    if(c.y>TOP-.75){c.y=Math.min(c.y,TOP-.35);if(c.vy>0)c.vy*=.6;if(run){q.a=Math.min(this.AIR,q.a+dt*14)}}
    else if(run&&!q.ko){q.a-=dt;for(const v of s.vn||[])if(Math.hypot(c.x-v.x,c.z-v.z)<1.4&&c.y<4.5)q.a=Math.min(this.AIR,q.a+dt*7);if(c===W.me&&q.a<4.5&&(q.wn||0)<W.clock){q.wn=W.clock+1.1;W.say(c,'tick',{k:1.4});if(!q.told){q.told=1;W.big('Go up for air!','',900)}}if(q.a<=0){q.a=0;q.ko=1;const l=Math.min(2,c.score);c.score-=l;W.say(c,'bubble');W.talk(c,'bump');if(c===W.me)W.big('Out of air!',l?`-${l}`:'',1000)}}
