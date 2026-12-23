@@ -848,6 +848,8 @@ const Snd=(()=>{
   slosh:p=>{hiss({t:.5,f:500,to:1300,v:.26*p.v,pan:p.pan,q:.5,a:.12});hiss({t:.4,f:1300,to:420,v:.2*p.v,pan:p.pan,q:.5,a:.05,at:.3});for(let i=0;i<4;i++)tone({f:rnd(340,760),to:rnd(800,1300),t:.07,v:.06*p.v,at:.1+i*.12,pan:p.pan})},
   bumper:p=>{tone({f:880*p.k,t:.3,v:.16*p.v,pan:p.pan,type:'triangle',wet:.4});tone({f:1760*p.k,t:.16,v:.07*p.v,pan:p.pan});tone({f:170,to:80,t:.09,v:.3*p.v,pan:p.pan});hiss({t:.03,f:2600,v:.14*p.v,pan:p.pan})},
   flip:p=>{hiss({t:.04,f:900,v:.28*p.v,pan:p.pan,q:1.2});tone({f:130,to:60,t:.1,v:.34*p.v,pan:p.pan});tone({f:300*p.k,to:640*p.k,t:.1,v:.12*p.v,pan:p.pan,type:'triangle'})},
+  boo:p=>{tone({f:520*p.k,mid:760*p.k,to:430*p.k,t:.55,v:.17*p.v,pan:p.pan,vib:7,dep:.05,wet:.5});tone({f:780*p.k,mid:1100*p.k,to:640*p.k,t:.5,v:.07*p.v,pan:p.pan,vib:7,dep:.05,at:.04,wet:.5})},
+  buzz:p=>{for(const at of[0,.2])tone({f:150*p.k,to:130*p.k,t:.16,v:.17*p.v,at,pan:p.pan,type:'square',lp:700})},
   creak:p=>{tone({f:210*p.k,mid:340*p.k,to:250*p.k,t:.3,v:.15*p.v,pan:p.pan,type:'sawtooth',lp:1300,vib:28,dep:.12});hiss({t:.08,f:1500,v:.06*p.v,pan:p.pan,q:2})},
   shush:p=>{lower(.35,1.4);hiss({t:.26,f:5200,v:.24*p.v,q:.8,a:.03});hiss({t:.8,f:4300,to:3400,v:.27*p.v,q:.8,a:.05,at:.24})},
   vacuum:p=>{tone({f:92*p.k,to:104*p.k,t:1.1,v:.15*p.v,pan:p.pan,type:'sawtooth',lp:520,vib:32,dep:.02});hiss({t:1.1,f:900*p.k,to:1100,v:.12*p.v,pan:p.pan,q:.4,a:.14})},
