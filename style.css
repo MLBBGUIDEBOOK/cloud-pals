@@ -361,3 +361,5 @@ body.caring #dock,body:not([data-view=home]) :is(#care,#carebub),body.snap :is(#
 #teams .tbar{height:20px}
 
 #oops[hidden]{display:none!important}
+
+@media (orientation:landscape) and (max-width:720px){#goal{display:none}}
