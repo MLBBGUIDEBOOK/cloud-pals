@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud pals party game</title>
 <script>addEventListener('error',function(e){var t=e.target,n=t&&(t.src||t.href);if(!n||!/SCRIPT|LINK/.test(t.tagName))return;var f=n.split('/').pop().split('?')[0],go=function(){var o=document.getElementById('oops');if(!o||o.dataset.f)return;o.dataset.f=f;o.hidden=false;o.textContent='One game file is missing: '+f+'. Upload it next to index.html, wait 2 minutes, then open the link again.'};document.getElementById('oops')?go():addEventListener('DOMContentLoaded',go)},true)</script>
-<link rel="stylesheet" href="style.css?v=0f288c0f">
+<link rel="stylesheet" href="style.css?v=946b7db3">
 <style>
 html,body{height:100%;margin:0;overflow:hidden;background:linear-gradient(#0d57c2,#3f9df0 55%,#cfeeff)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -17,7 +17,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="purse" aria-live="polite"><svg viewBox="0 0 40 40"><use href="#coin"/></svg><span id="coins">0</span></div>
 <button id="gems" aria-label="Diamonds"><svg viewBox="0 0 40 40"><use href="#gem"/></svg><span id="dia">0</span></button>
 </div>
-<div id="corner"><button class="puff dotb" id="passb" aria-label="Snowy Pass"><img class="ic" alt="" data-ic="pass"><i>1</i><small id="pbcd"></small><b class="new" hidden></b></button><div id="nextsea" hidden>A new season is coming</div><button class="puff dotb" id="gear" aria-label="Settings"><img class="ic" alt="" data-ic="gear"></button><button class="puff dotb" id="post" aria-label="Suggestion Box"><img class="ic" alt="" data-ic="mail"></button><button class="puff dotb" id="mypal" aria-label="My pal" aria-expanded="false"><img class="ic" alt="" data-ic="care"></button></div><div id="care" role="group" aria-label="My pal" hidden></div><div id="carebub" role="status" hidden></div>
+<div id="corner"><button class="puff dotb" id="passb" aria-label="Snowy Pass"><img class="ic" alt="" data-ic="pass"><i>1</i><small id="pbcd"></small><b class="new" hidden></b></button><div id="nextsea" hidden>A new season is coming</div><button class="puff dotb" id="more" aria-label="More" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 40 40"><path d="M9 12h22M9 20h22M9 28h22" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/></svg></button><div id="tray" role="group" aria-label="More" hidden><button class="tile" id="gear"><img class="ic" alt="" data-ic="gear">Settings</button><button class="tile" id="mypal" aria-expanded="false"><img class="ic" alt="" data-ic="care">My pal</button><button class="tile" id="post"><img class="ic" alt="" data-ic="mail">Ideas</button></div></div><div id="care" role="group" aria-label="My pal" hidden></div><div id="carebub" role="status" hidden></div>
 <button class="puff dotb" id="fr" aria-label="Friends"><img class="ic" alt="" data-ic="friends"><b class="new" hidden></b></button><div id="finv" role="dialog" aria-label="Party invite" hidden></div><div id="news" role="status" hidden></div><div id="visit" hidden></div>
 <nav id="dock"><button class="puff coral" id="play">Play</button><div id="pbar" role="status" hidden></div><button class="tile" id="market"><img class="ic" alt="" data-ic="market">Market<b class="new" hidden></b></button><button class="tile" id="style"><img class="ic" alt="" data-ic="style">Style</button><button class="tile" id="quest"><img class="ic" alt="" data-ic="quest">Quests<b class="new" hidden></b></button><button class="tile" id="reward"><img class="ic" alt="" data-ic="reward">Rewards<b class="new" hidden></b></button></nav>
 <section id="pick" class="screen" aria-label="Choose how to play"><header><button class="puff dotb" id="pback" aria-label="Back"><svg viewBox="0 0 40 40"><path d="M25 8 12 20l13 12" stroke="#6b3f1d" stroke-width="6.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Choose a mode</h2></header>
@@ -148,5 +148,5 @@ else{
 <script src="pals.js?v=6f30eb74"></script>
 <script src="world.js?v=1f92b5d1"></script>
 <script src="games.js?v=73c97a29"></script>
-<script src="menus.js?v=5cd107ab"></script>
+<script src="menus.js?v=cececdb7"></script>
 </body></html>
