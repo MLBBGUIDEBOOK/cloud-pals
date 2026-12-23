@@ -19,21 +19,20 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
  const KIN={
   bunny:['#ffe7cd','#ff8a9a','#fff6dd',[.9,1.05,.92],[.98,.92,.92],.95],kitty:['#ffc08a','#48b9a0','#fff0c4',[.88,1,.9],[1.07,.84,.92],.9],bear:['#b98468','#ffd98a','#f3d3a4',[1.16,1.02,1.1],[1.07,.9,.95],1.15],
   puppy:['#f6d6a2','#ff7f6e','#fff0c4',[1,1,1],[1,.9,.95],1],chick:['#ffe066','#4aa7e8','#fff3b8',[1.14,.9,1.12],[.95,.9,.92],1.12],axo:['#ff9fb4','#2fbfd0','#ffdfd8',[.88,1,.88],[1.15,.82,.9],.88],
-  pig:['#ffb59c','#3fbf9b','#ffe0cc',[1.18,.96,1.14],[1.05,.88,.93],1.05],frog:['#9fdc68','#ff8a5c','#f0f7b0',[1.05,.86,1],[1.2,.8,.92],.92],koala:['#aebbc8','#ff7383','#e6ebe4',[1.02,.94,1.02],[1.1,.92,.92],1.05],
+  pig:['#ffb59c','#3fbf9b','#ffe0cc',[1.18,.96,1.14],[1.05,.88,.93],1.05],frog:['#9fdc68','#ff8a5c','#f0f7b0',[1.05,.86,1],[1.2,.8,.92],.92],croaks:['#27b89a','#ff6f61','#ffe7a3',[1.04,1.0,1],[1.14,.77,.89],1],koala:['#aebbc8','#ff7383','#e6ebe4',[1.02,.94,1.02],[1.1,.92,.92],1.05],
   fox:['#ff9c45','#3fbf9b','#fff0c4',[.86,1.08,.88],[1.05,.82,.95],.85],lion:['#ffcf6b','#4aa7e8','#fff0c4',[1.08,1.04,1.04],[1,.88,.93],1.1]};
  let HX=1.04,HY=.88,HZ=.93;const on=(x,y,out=0)=>[x,y,Math.sqrt(Math.max(0,1-(x/HX)**2-(y/HY)**2))*HZ+out];
 
  function make(L,opt={}){
-  if(byId(L.pal).v==='croaks')return Frog.asPal(L);
-  low=!!opt.low;const NO={v:'none'},P=byId(L.pal).v,KN=KIN[P],C=byId(L.outfit)||{v:null},H=byId(L.hat)||NO,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=byId(L.specs)||NO,K=byId(L.back)||NO,SU=byId(L.suit)||NO,SH=byId(L.shoes)||NO,HE=byId(L.held)||NO,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
+  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=byId(L.hat)||NO,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=byId(L.specs)||NO,K=byId(L.back)||NO,SU=byId(L.suit)||NO,SH=byId(L.shoes)||NO,HE=byId(L.held)||NO,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
   [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout',ph=h==='phones';
   const fur=mat(C.v||KN[0]),pale=mat(KN[2]),scarf=mat(C.v?C.w:KN[1]),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
-  const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:P};
+  const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:KD};
   // body: one smooth bean with a tummy patch that sits flush
   ball(.63,fur,0,.63*bh,0,me,bw,bh,.92*bd);ball(.44,pale,0,.57*bh,.235*bd,me,bw,1.04*bh,.88*bd);
   const X={low,seg,add,ball,orb,bit,group,tube,arc,petal,shape,mat,col,on,o,me,P,HX,HY,HZ,kx,ky,dz,bw,bh,bd,armK:KN[5],dark,gold,pink,fur,pale,scarf,K:K.v,noSuit:SU.v==='none',sw:SU.w||'#ff9f86',hw:HE.w||'#ff9f86'};
   if(Z){Zoo.start(X,Z);Zoo.limbs(o)}else{
-  o.legs=[-1,1].map(s=>{const g=group(s*.3*bw,.24,.06,me);ball(.24,P==='chick'?orange:fur,0,-.06,.08,g,1,.74,1.3);if(P!=='chick'){ball(.075,pink,0,-.1,.37,g,1.25,.8,.35);for(const x of[-.1,0,.1])ball(.034,pink,x,-.005+(x?-.012:0),.372,g,1,1,.5)}return g});
+  o.legs=[-1,1].map(s=>{const g=group(s*.3*bw,.24,.06,me);ball(.24,P==='chick'?orange:fur,0,-.06,.08,g,1,.74,1.3);if(CR){if(SH.v==='none')for(const x of[-.14,0,.14])ball(.085,fur,x,-.15,.35-Math.abs(x)*.4,g)}else if(P!=='chick'){ball(.075,pink,0,-.1,.37,g,1.25,.8,.35);for(const x of[-.1,0,.1])ball(.034,pink,x,-.005+(x?-.012:0),.372,g,1,1,.5)}return g});
   o.arms=[-1,1].map(s=>{const g=group(s*.46*bw,.88*bh,.05,me),q=KN[5];const a=ball(.175*q,fur,s*.1,-.17,.05,g,P==='chick'?.75:.95,1.65,P==='chick'?1.35:1);a.rotation.z=s*.3;g.s=s;return g})}
   // scarf wraps the neck and hides the join
   const ny=1.02*bh,sc=add(new T.TorusGeometry(.46,.135,seg(16),seg(44)),scarf,0,ny,.02,me);sc.rotation.x=Math.PI/2;sc.scale.set(1.04*Math.sqrt(bw),.98*Math.sqrt(bd),.95);
@@ -56,7 +55,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   const nk=Z&&Z.neck||0,head=o.head=group(0,ny+.74*ky+nk,0,me);if(nk){const q=add(new T.CylinderGeometry(.27,.36,nk+.7,seg(28)),fur,0,ny+.12+nk/2,0,me)}o.top=head.position.y+HY;ball(1,fur,0,0,0,head,HX,HY,HZ);for(const s of[-1,1])ball(.42,fur,s*.56*kx,-.3*ky,.22,head,1,.88,1);
   // ears step aside for hats and headphones: [x, y, z, tilt] normally, with a hat, with headphones
   const EAR={bunny:[[.4,.6,-.05,.2],[.8,.34,-.14,2.5],[.4,.6,-.36,.2]],kitty:[[.6,.5,0,.44],[.88,.24,-.05,.95],[.6,.52,-.36,.44]],fox:[[.58,.5,0,.34],[.88,.22,-.05,.9],[.58,.52,-.36,.34]],bear:[[.64,.6,0,.3],[.9,.3,-.05,.7],[.64,.62,-.36,.3]],lion:[[.64,.6,.12,.3],[.93,.3,.14,.7],[.6,.62,-.2,.3]],
-   koala:[[.86,.42,-.05,.5],[1.05,.1,-.05,.6],[.72,.62,-.42,.5]],pig:[[.52,.62,.12,.42],[.86,.28,.05,.9],[.52,.62,-.32,.42]],puppy:[[.72,.5,-.02,.1],[.86,.24,-.04,.16],[.74,.46,-.5,.1]],frog:[[.48,.76,.16,0],[.66,.62,.42,0],[.52,.76,.3,0]]}[P],EP=EAR&&EAR[big?1:ph?2:0];
+   koala:[[.86,.42,-.05,.5],[1.05,.1,-.05,.6],[.72,.62,-.42,.5]],pig:[[.52,.62,.12,.42],[.86,.28,.05,.9],[.52,.62,-.32,.42]],puppy:[[.72,.5,-.02,.1],[.86,.24,-.04,.16],[.74,.46,-.5,.1]],frog:CR?[[.49,.76,.17,0],[.6,.66,.42,0],[.53,.78,.32,0]]:[[.48,.76,.16,0],[.66,.62,.42,0],[.52,.76,.3,0]]}[P],EP=EAR&&EAR[big?1:ph?2:0];
   const ear=(s,x,y,z,r)=>{const g=group(s*x*kx,y*ky,z,head);g.rotation.z=-s*r;g.s=s;g.r=-s*r;g.part='ear';o.ears.push(g);return g};
   if(P==='lion')for(let i=0;i<18;i++){const a=i/18*Math.PI*2+.1,u=Math.sin(a),c=Math.abs(Math.cos(a));if(big&&u>.55)continue;const tuck=ph&&u>-.75;const b=ball(tuck?.27:.3,brown,Math.cos(a)*(tuck?.86:.94),u*(tuck?.78:.84),tuck?-.48:-.24,head,1,1,.95);b.part='ear'}
   if(P==='lion'&&(big||ph))ball(.86,brown,0,-.06,-.36,head,1,.92,.7);
@@ -78,14 +77,15 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   const spot=s=>P==='frog'?[s*(EP[0]*kx+.01),EP[1]*ky+.07,EP[2]+.315]:on(s*.43,-.08,-.01),yaw=s=>P==='frog'?s*.12:s*.42;
   for(const s of[-1,1]){const g=group(...spot(s),head);g.rotation.y=yaw(s);const open=E==='big'||E==='dots'||(E==='wink'&&s<0);
    if(!open)arc(.145,.042,dark,0,E==='sleepy'?.05:-.05,.05,g,E==='sleepy');
-   else{const e=group(0,0,0,g),k=E==='dots'?.62:1;ball(.2*k,dark,0,0,0,e,.92,1.2,.42);const ec=EY.w||Z&&Z.eye;if(ec)ball(.145,mat(ec,{roughness:.2}),0,-.05,.035,e,.95,1.1,.42);if(k===1){ball(.074,white,-.06,.1,.075,e,1,1.1,.4);ball(.038,white,.065,-.08,.08,e,1,1,.4);ball(.02,white,.075,.06,.08,e,1,1,.4)}else ball(.035,white,-.035,.055,.05,e,1,1,.4);
-    const c=arc(.145,.042,dark,0,-.05,.05,g);c.visible=false;o.lids.push([e,c])}
+   else{const e0=group(0,0,0,g),k=E==='dots'?.62:1;if(CR)ball(.265,mat('#fffaf0',{roughness:.3}),0,0,-.045,e0,1,1.04,.42);const e=CR?group(0,0,.045,e0):e0;if(CR)e.scale.setScalar(k===1?.8:.95);ball(.2*k,dark,0,0,0,e,.92,1.2,.42);const ec=EY.w||Z&&Z.eye;if(ec)ball(.145,mat(ec,{roughness:.2}),0,-.05,.035,e,.95,1.1,.42);if(k===1){ball(.074,white,-.06,.1,.075,e,1,1.1,.4);ball(.038,white,.065,-.08,.08,e,1,1,.4);ball(.02,white,.075,.06,.08,e,1,1,.4)}else ball(.035,white,-.035,.055,.05,e,1,1,.4);
+    const c=arc(.145,.042,dark,0,-.05,.05,g);c.visible=false;o.lids.push([e0,c])}
    const b=P==='fox'?ball(.16,blush,s*.72,-.2,.68+dz,head,1.05,.68,.35):ball(.17,blush,s*.72*kx,-.33*ky,.6,head,1.05,.68,.3);b.rotation.y=s*.62;
   }
   const muz=P==='bear'||P==='puppy',f=muz?.17:.03;if(!Z){
   if(muz)ball(.3,pale,0,-.3,.8+dz,head,1.15,.8,.75);
   if(P==='chick'){ball(.16,orange,0,-.2,.93+dz,head,1.2,.55,.95);ball(.13,orange,0,-.27,.89+dz,head,1.05,.5,.9)}
   else if(P==='pig'){ball(.23,pink,0,-.2,.9+dz,head,1.2,.86,.6);for(const s of[-1,1])ball(.045,dark,s*.09,-.2,1.03+dz,head,.75,1.3,.4);arc(.085,.024,dark,...on(0,-.45,.03),head,true)}
+  else if(CR){const J=(x,y,out=0)=>[x,y,.12+.79*Math.sqrt(Math.max(0,1-(x/.95)**2-((y+.2)/.53)**2))+out],p=[];ball(1,pale,0,-.2,.12,head,.95,.53,.79);for(let i=0;i<=12;i++){const x=-.5+i/12;p.push(J(x,-.1-.21*(1-(x/.5)**2),.008))}tube(p,.036,dark,head);for(const s of[-1,1]){ball(.07,blush,...J(s*.56,-.05,-.01),head,1,.8,.5);ball(.034,dark,...on(s*.1,.17,.005),head,1,.7,.5)}}
   else if(P==='frog'){arc(.3,.03,dark,...on(0,-.1,.02),head,true);for(const s of[-1,1])ball(.03,dark,...on(s*.07,.08,.005),head,1,1,.5)}
   else if(P==='koala'){ball(.17,dark,...on(0,-.15,.03),head,.85,1.3,.75);arc(.085,.024,dark,...on(0,-.42,.03),head,true)}
   else{ball(muz||P==='fox'||P==='lion'?.085:.06,muz||P==='fox'?dark:pink,0,-.2,on(0,-.2)[2]+(muz?.14:.01),head,1.3,.9,.75);if(P==='axo')arc(.14,.027,dark,...on(0,-.28,.025),head,true);else for(const s of[-1,1])arc(.064,.023,dark,s*.064,-.3,on(0,-.3)[2]+(muz?.135:.02),head,true)}}
@@ -112,7 +112,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
     if(P!=='frog'&&!(G.v==='mono')){const a=add(new T.TorusGeometry(1,.026,8,seg(26),1.02),gm,0,-.06,.03,head);a.scale.set(HX+.03,HZ+.05,1);a.rotation.set(Math.PI/2,0,s>0?-.12:Math.PI-.9)}}
    if(G.v==='dive')tube(P==='frog'?[[.66,.62,.5],[.98,.5,.3],[1.02,1.0,.2],[1.0,1.35,.2]]:[[.5,-.4,.86],[.95,-.3,.62],[1.13*kx,.2,.42],[1.08*kx,.95,.36]],.06,mat('#ffa53d'),head);if(G.v!=='mono')tube(P==='frog'?[[-.24,.83,.62],[0,.88,.64],[.24,.83,.62]]:[[-.17,-.06,1.03],[0,-.01,1.06],[.17,-.06,1.03]],.028,gm,head)}
   // things on the back, shaped to each body
-  const km=mat(K.w||'#fff',{side:T.DoubleSide}),bk=group(0,0,0,me),fat=SU.v==='none'||SU.v==='apron'?1:1.07;bk.scale.set(bw*fat,bh,bd*fat);
+  const km=mat(K.w||'#fff',{side:T.DoubleSide}),bk=group(0,0,0,me),fat=SU.v==='none'||SU.v==='apron'?1:SU.v==='mrcoat'?1.12:1.07;bk.scale.set(bw*fat,bh,bd*fat);
   const strap=mm=>{for(const s of[-1,1]){const t=add(new T.TorusGeometry(1,.075,10,seg(40)),mm,s*.33,.64,-.01,bk);t.rotation.y=Math.PI/2;t.scale.set(.51,.555,1)}};
   if(Gear.back[K.v]){Object.assign(X,{bk,km,strap});Gear.back[K.v](X)}
   if(K.v==='pack'){strap(gold);ball(.46,km,0,.66,-.6,bk,1.05,1.1,.72);ball(.3,gold,0,.52,-.84,bk,1.1,.75,.55);ball(.3,km,0,.98,-.6,bk,1.2,.45,.85);ball(.05,km,0,.62,-1,bk)}
@@ -378,6 +378,28 @@ if(T)(()=>{const PI=Math.PI,sin=Math.sin,cos=Math.cos,{cyl,ring,star}=Gear,{mat,
   picnic(X,g,top){const q=X.group(0,.0,0,g);for(let i=-3;i<=3;i++)for(let j=0;j<3;j++){const x=i*.36,z=.62+j*.27;const b=X.ball(.2,mat((i+j)&1?'#ff8f8a':'#fff8ee'),x,top(x,z)+.0,z,q,.96,.13,.74);b.rotation.x=.16+j*.1}const k=X.group(-1.4,top(-1.4,.5)-.03,.5,g);cyl(X,.27,.23,.28,mat('#d9a566'),0,.14,0,k);ring(X,.27,.04,mat('#b9854a'),0,.29,0,k);X.tube([[-.27,.28,0],[0,.62,0],[.27,.28,0]],.032,mat('#b9854a'),k);X.ball(.1,mat('#ff6f61'),-.08,.33,.06,k);X.ball(.1,mat('#8fd36a'),.1,.33,-.02,k);X.ball(.09,mat('#ffd45e'),.02,.35,.12,k);
    const w=X.group(1.35,top(1.35,.55)+.02,.55,g);const s=X.add(new T.CylinderGeometry(.3,.3,.1,X.seg(28),1,false,0,PI),mat('#ff6f6a'),0,.0,0,w);s.rotation.set(PI/2,0,PI/2-.05);const r=X.add(new T.TorusGeometry(.3,.04,8,X.seg(24),PI),mat('#6cc76a'),0,0,0,w);r.rotation.z=PI;s.position.y=.3;r.position.y=.3;for(const x of[-.12,0,.12])X.ball(.022,X.dark,x,.2-Math.abs(x)*.3+.03,.055,w,1,1.4,.5);const u=X.group(1.75,top(1.75,-.25)-.05,-.25,g);cyl(X,.025,.025,1.5,mat('#b5774a'),0,.7,0,u);u.rotation.z=-.12;for(let i=0;i<8;i++){const v=X.add(new T.SphereGeometry(.66,X.seg(8),X.seg(10),i*PI/4,PI/4,0,PI/2),mat(i%2?'#fff8ee':'#ffcf5c',{side:T.DoubleSide}),0,1.3,0,u);v.scale.y=.5}X.ball(.05,mat('#ff8f8a'),0,1.65,0,u);for(const[x,z]of[[-.75,1.28],[.8,1.24],[-1.85,.15]])bloom(X,.4,'#fff8ee',x,top(x,z)+.02,z,g,7)}});
  Gear.tiny.push('beefeelers');Gear.bloom=bloom;Gear.fly=fly})();
+// ==== Mr. Croaks' own things. Only the official account can wear them. They follow the same fit rules as every other item ====
+if(T)(()=>{
+ const {mat,shape,petal}=Pals,PI=Math.PI,D=c=>mat(c,{side:T.DoubleSide}),{ring,cyl,star}=Gear;
+ // headphones that go over a hat: sized from the head, so they always touch both sides
+ const cans=(X,c)=>{const g=X.group(0,0,-.16,X.head),R=X.HX+.03,m=mat(c,{roughness:.4}),b=X.add(new T.TorusGeometry(R,.075,10,X.seg(44),PI),mat('#fff6e0',{roughness:.4}),0,0,0,g);b.scale.y=(X.HY+.42)/R;for(const s of[-1,1]){X.ball(.29,m,s*R,-.02,0,g,.55,1,1);X.ball(.19,mat('#fff6e0'),s*(R+.11),-.02,0,g,.5,1,1)}};
+ Object.assign(Gear.hat,{
+  mrhat(X){const m=X.m;X.m=mat('#4aa7e8');Gear.hat.bobble(X);X.m=m;cans(X,'#ffb02e')},
+  mrgog(X){const h=X.hat,w=mat('#fff6e0');const g=X.group(0,.4,.2,h);g.rotation.x=-.3;g.scale.setScalar(1.12);const f=ring(X,.5,.1,w,0,0,0,g);f.rotation.set(0,0,0);f.scale.set(1.25,.62,1);X.ball(.5,mat('#ffb347',{roughness:.12}),0,0,0,g,1.2,.58,.26);X.ball(.09,mat('#fff3c8',{roughness:.2}),-.26,.12,.11,g,1.7,.55,.3).rotation.z=.35;const s=[];for(let i=0;i<=10;i++){const a=.95+i/10*(2*PI-1.9);s.push([Math.sin(a)*.78,.24+.12*Math.cos(a),Math.cos(a)*.74+.02])}X.tube(s,.06,mat('#ff6f61'),h)},
+  mrbloom(X){const h=X.group(0,.13,.02,X.hat);h.rotation.x=.12;h.scale.setScalar(1.06);for(let i=0;i<20;i++){const a=i/20*2*PI,l=X.bit(.14,mat(i%2?'#6cc76a':'#8fd97a'),Math.sin(a)*.62,.1+(i%3-1)*.03,Math.cos(a)*.56,h,.6,.35,1.3);l.rotation.y=a+PI/2}['#ffb1c4','#fff8ee','#ffcf5c','#ff8fa8','#fff8ee','#ffb1c4','#ffcf5c','#fff8ee'].forEach((q,i)=>{const a=i/8*2*PI,f=Gear.bloom({mat,ball:X.bit,group:X.group},i%2?.65:.9,q,Math.sin(a)*.62,.19,Math.cos(a)*.57,h);f.rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7)})},
+  mrcap(X){const h=X.hat,m=mat('#8fd0f0'),w=mat('#fff6e0');X.ball(.56,m,0,.04,0,h,1.05,.75,1.03);for(let i=0;i<=16;i++){const u=i/16,a=u*2.5;X.ball(.44-.31*u,m,.55-Math.cos(a)*.55+u*.1,.22+Math.sin(a)*.62,-.02-u*.14,h)}X.ball(.17,w,1.13,.42,-.17,h);const r=ring(X,.56,.11,w,0,.05,0,h);r.scale.y=.98;for(const[a,y]of[[-.5,.3],[.45,.32],[2.4,.3],[3.8,.32]])star(X,.07,mat('#ffd45e'),Math.sin(a)*.5,y,Math.cos(a)*.48,h,.1).rotation.y=a}});
+ Gear.specs.mrshade=(X,s,g,gm)=>{X.add(new T.TorusGeometry(.285,.052,12,X.seg(40)),gm,0,0,0,g);const l=X.add(new T.CircleGeometry(.275,X.seg(30)),mat('#ffc56b',{roughness:.1,transparent:true,opacity:.32,depthWrite:false}),0,0,.012,g);l.castShadow=false;X.ball(.035,mat('#fff6dd',{roughness:.2}),-.13,.14,.03,g,1.7,.6,.4).rotation.z=.7};
+ // soft rings that follow the belly, with an opening at the front
+ const puff=(X,ths,cs,gap,r=.095)=>ths.forEach((t,i)=>{const p=[];for(let k=0;k<=18;k++)p.push(X.at(gap+k/18*(2*PI-2*gap),t,.02));X.tube(p,r,mat(cs[i%cs.length]),X.me)}),
+  arms=(X,c,c2,cuff)=>{X.sleeve(D(c),cuff,2.05);X.o.arms.forEach(a=>{const q=X.armK;X.ball(.205*q,mat(c),a.s*.06,-.03,.05,a);X.ball(.2*q,mat(c2),a.s*.1,-.17,.05,a,1.03,.8,1.06)})};
+ Object.assign(Gear.suit,{
+  mrcoat(X){const j=X.add(new T.SphereGeometry(1,X.seg(36),X.seg(22),PI/2+.5,2*PI-1,.3,1.75),D('#fff0c4'),0,.63*X.bh,0,X.me);j.scale.set(.69*X.bw,.67*X.bh,.68*X.bd);puff(X,[.86,1.12,1.38,1.64,1.9],['#ff8a4c','#ffb066'],.56,.09);arms(X,'#ff8a4c','#ffb066',mat('#fff0c4'));const b=X.group(...X.at(-.85,1.24,.18),X.me);b.rotation.y=-.85;cyl(X,.13,.13,.05,X.gold,0,0,0,b).rotation.x=PI/2;star(X,.08,mat('#fff8e0'),0,0,.02,b,.1)},
+  mrski(X){X.shell(D('#4aa7e8'),1.6,PI);X.shell(D('#ff8a4c'),0,1.72,1.02);X.hem(1.72,mat('#fff6e0'),.075,1.05);arms(X,'#ff8a4c','#ffb066',mat('#fff6e0'));const z=mat('#ffd45e'),p=[];for(let i=0;i<=24;i++)p.push(X.at(i/24*2*PI,i%2?1.22:1.42,.045));X.tube(p,.035,z,X.me);X.tube([X.at(0,.95,.05),X.at(0,1.12,.05),X.at(0,1.66,.05)],.026,X.gold,X.me);X.dot(-.75,1.02,.07,mat('#fff6e0'))},
+  mrspring(X){X.shell(D('#fff3d2'),0,2.05);puff(X,[.98,1.3,1.62],['#8fd97a','#b4e89a'],.62,.07);X.sleeve(D('#fff3d2'),mat('#8fd97a'),1.7);X.hem(2.05,mat('#8fd97a'),.05);[[-.95,1.3,'#ffb1c4'],[.95,1.3,'#ffcf5c'],[2.3,1.3,'#fff8ee'],[-2.3,1.3,'#ff8fa8'],[1.6,1.62,'#fff8ee'],[-1.6,1.62,'#ffcf5c']].forEach(([a,t,c])=>{const f=Gear.bloom({mat,ball:X.bit,group:X.group},.55,c,...X.at(a,t,.15),X.me);f.rotation.y=a;f.rotateX(PI/2)});for(let i=0;i<3;i++)X.dot(0,1.05+i*.26,.035,X.gold)},
+  mrpj(X){const m=D('#8fd0f0'),w=mat('#fff6e0');X.shell(m,0,2.6);X.hem(2.55,w,.05);X.sleeve(m,w,2.1);for(let i=0;i<4;i++)X.dot(0,1.0+i*.27,.042,mat('#ffb1c0'));X.tube([X.at(-.55,.95,.03),X.at(-.15,1.0,.04),X.at(0,.98,.05),X.at(.15,1.0,.04),X.at(.55,.95,.03)],.035,w,X.me);for(let i=0;i<14;i++){const a=.55+(i%7)/7*(2*PI-.9)+(i>6?.35:0),t=i>6?1.75:1.3;if(i%2)star(X,.06,mat('#ffd45e'),...X.at(a,t,.012),X.me,.08).rotation.y=a;else for(const[x,r]of[[-.05,.045],[.01,.06],[.07,.042]])X.bit(r,w,...X.at(a+x*1.5,t,.012),X.me,1,.8,.4)}}});
+ // the whistle hangs on a cord round the neck, so both hands stay free
+ Gear.held.mrwhistle=(X,g,m)=>{const by=X.bh,z=.665*X.bd+(X.noSuit?.02:.07),c=X.group(0,.86*by,z,X.me),p=mat('#5cc8ea',{roughness:.25});X.tube([[-.36*X.bw,.2*by,-.2],[-.2,.02,-.03],[0,-.05,.03],[.2,.02,-.03],[.36*X.bw,.2*by,-.2]],.018,mat('#fff6e0'),c);const w=X.group(0,-.14,.07,c);w.rotation.z=-.1;X.ball(.095,p,0,0,0,w,1,1,.8);cyl(X,.045,.045,.16,p,.1,.045,0,w).rotation.z=PI/2;X.ball(.03,mat('#3f8fb0'),0,.07,0,w,1.2,.5,.8);ring(X,.03,.012,X.gold,0,.11,0,w).rotation.set(0,0,0)};
+ Gear.pet.mrdot=(X,g,m)=>{const b=mat('#ffd9a8');X.ball(.3,b,0,-.24,.06,g,.85,.5,1.35);X.ball(.21,b,0,.0,.24,g,1,1.05,.9);for(const s of[-1,1]){X.tube([[s*.08,.14,.24],[s*.11,.28,.25],[s*.14,.36,.26]],.026,b,g);X.ball(.055,b,s*.14,.38,.26,g)}X.ball(.3,m,0,.06,-.16,g,.72,1,1);for(const s of[-1,1]){const p=[];for(let i=0;i<14;i++){const a=i*.6,r=.03+i*.0135;p.push([s*(.215-i*.004),.06+Math.sin(a)*r,-.16+Math.cos(a)*r])}X.tube(p,.026,mat('#fff6e0'),g)}return[0,.03,.42,.085,false,.15]}})();
 // ==== Zoo: 90 animal skins, made from 45 animals with two looks each. A skin is only a look: it never makes a pal stronger ====
 // Each animal is a small recipe that puts its own ears, face, tail, paws and shapes on the pal's body, so every hat and outfit still fits.
 const Zoo=(()=>{

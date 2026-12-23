@@ -491,3 +491,5 @@ img.ic[data-ic]:not([data-ok]){border-radius:38%;background:radial-gradient(circ
  #panel[data-p=who] #wbody:has(>.lvcard){grid-template-columns:1fr 1.05fr .95fr;column-gap:18px}#panel[data-p=who] #wbody>.lvcard{grid-row:1!important;grid-template-columns:70px 1fr;gap:10px;margin:0}#panel[data-p=who] .lvcard b{font-size:17px}#panel[data-p=who] .lvcard span{font-size:14px}#panel[data-p=who] #wbody>.lvnext{grid-row:2/8!important}#panel[data-p=who] #wbody>:is(.row,.stat){grid-column:2}#panel[data-p=who] #wbody>div:has(>form){grid-column:3;grid-row:1/6}#panel[data-p=who] #wbody>div form{margin:0}#panel[data-p=who] #wbody:has(>.lvcard)>#wout{grid-column:3;grid-row:6/8;margin:0}#panel[data-p=who] .stat{font-size:14.500px;gap:6px}
 }
 @media(max-height:480px){#panel[data-p=who] .lvcard svg{width:68px;height:68px}}
+
+.item.rar-o{box-shadow:0 0 0 3px #1fb39a,0 0 16px #1fb39a66}.item .tg.t-Official{background:#13705c;top:4px;left:4px;z-index:1}.mrset{margin:4px 0 12px}
