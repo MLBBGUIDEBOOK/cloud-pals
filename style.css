@@ -463,3 +463,30 @@ body[data-view=lvup] #lvui.sprg #spttl{visibility:hidden;left:50%;translate:-50%
 button:active{transition-duration:.05s!important}
 #hud,#jump,#dive,#usepw{transition:opacity .35s,transform .2s cubic-bezier(.3,2,.5,1)}body.intro :is(#hud,#jump,#dive,#usepw){opacity:0;pointer-events:none!important}body.intro #hud *{pointer-events:none!important}
 img.ic[data-ic]:not([data-ok]){border-radius:38%;background:radial-gradient(circle at 40% 35%,#fffaf0,#ffe9b8 70%);opacity:.75;animation:icwait 1s infinite alternate ease-in-out}@keyframes icwait{to{opacity:.4}}
+/* ---- windows that fit what is inside ---- */
+#panel.mid{max-height:calc(var(--h) - var(--et) - 12px)}
+@media(min-height:900px){#panel.mid{max-height:min(calc(var(--h) - var(--et) - 12px),1040px)}}
+#panel.side{height:auto;bottom:var(--edge);max-height:calc(var(--h) - var(--et) - var(--edge)*2 - 54px)}
+@media(orientation:landscape){#panel.side{top:auto;min-height:min(420px,calc(var(--h) - var(--et) - 10px))}}
+@media(orientation:portrait){#panel.side{height:auto;min-height:min(46vh,430px);max-height:58vh}}
+@media(orientation:portrait) and (max-height:740px){#panel.side{max-height:66vh;min-height:52vh}#panel.side header{padding:5px 12px}#panel.side #body{padding:10px 14px 14px}#panel.side .htabs{margin-bottom:8px}#panel.side .htabs button{min-height:58px;font-size:13.5px}#panel.side .htabs .ic{width:28px;height:28px}#panel.side .tabs{margin-bottom:10px}}
+#sbody>.tabs,#mkbody .tabs.row1{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;touch-action:pan-x pan-y}#sbody>.tabs::-webkit-scrollbar{display:none}#sbody>.tabs button{flex:none;scroll-snap-align:center}
+#sbody>.tabs.more{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),#0003);mask:linear-gradient(90deg,#000 calc(100% - 34px),#0003)}
+/* the main button of a long window stays in sight */
+#panel:is([data-p=pass],[data-p=recover],[data-p=lift],[data-p=name]) form>.big,#psave{position:sticky;bottom:0;z-index:2}
+#panel[data-p=who] #wbody form>.big{position:static}
+@media(max-height:480px){
+ #panel.side{max-height:none;height:calc(var(--h) - var(--et) - 10px);width:min(52vw,520px)}#panel.side #sbody>.tabs{margin-bottom:8px;padding:4px}#panel.side .htabs{margin-bottom:8px}#panel.side .htabs button{min-height:46px;font-size:13px;display:grid;gap:0;padding:2px}#panel.side .htabs .ic{width:22px;height:22px}
+ #panel[data-p=pass] form{margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:end}#panel[data-p=pass] form>.fd:first-of-type{grid-column:1/-1}#panel[data-p=pass] form>.tip{margin:0;align-self:center}#panel[data-p=pass] form>.fd{margin:0}
+ #panel[data-p=relics] .rel{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#panel[data-p=relics] #body>p{margin:0 0 8px}#panel[data-p=relics] .rel>div{padding:6px 4px;min-height:0}#panel[data-p=relics] .rel img{width:48px;height:48px}#panel[data-p=relics] .rel b{font-size:14px}
+ #panel[data-p=reward] .big4{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#panel[data-p=reward] .hubc{display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;padding:10px 12px;min-height:124px;align-content:center;justify-items:start;text-align:left;row-gap:2px}#panel[data-p=reward] .hubc>.ic{grid-row:1/3;width:62px;height:62px;align-self:center}#panel[data-p=reward] .hubc>b{font-size:17px;align-self:end}#panel[data-p=reward] .hubc>span{align-self:start}
+ #panel[data-p=who] .lvnext{grid-template-columns:1fr 1fr;gap:6px}#panel[data-p=who] .lvnext .bigp{grid-column:1/-1}#panel[data-p=who] #body>.tabs{margin-bottom:6px}#panel[data-p=who] .row{margin-bottom:4px}#panel[data-p=who] .stat{padding:5px 4px}
+ #panel[data-p=post] .types{margin-bottom:8px}#panel[data-p=post] .types button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.500px}#panel[data-p=post] .types .ic{width:26px;height:26px}#panel[data-p=post] #body>.lead{margin:0 0 6px}#ptext{min-height:78px;height:78px}
+}
+@media(orientation:portrait) and (max-height:740px){#panel.side:is([data-p=item],[data-p=set]){min-height:0;max-height:55vh}#panel.side:is([data-p=item],[data-p=set]) #foot{padding:6px 14px 10px}}
+@media(max-height:480px){
+ #panel[data-p=relics] #body{position:relative}#panel[data-p=relics] #body>p{position:absolute;right:16px;top:8px;margin:0}#panel[data-p=relics] .count{margin-bottom:8px}#panel[data-p=relics] .rel>div{padding:3px 4px 5px}
+ #panel[data-p=post] #body:has(#ptext){display:grid;grid-template-columns:1.2fr 1fr;gap:8px 14px;align-items:center}#panel[data-p=post] #body:has(#ptext)>:is(.htabs,.types){grid-column:1/-1;margin:0}#panel[data-p=post] #body:has(#ptext)>.lead{display:none}#panel[data-p=post] .htabs button{min-height:44px}#panel[data-p=post] #body:has(#ptext)>#ptext{grid-column:1;grid-row:3/6;height:100%;min-height:132px;margin:0}#panel[data-p=post] #body:has(#ptext)>:is(.pline,.prev,#psave){grid-column:2;margin:0;width:100%}#panel[data-p=post] .prev{padding:4px 10px;max-height:62px;overflow:auto}#psave{position:static}
+ #panel[data-p=who] #wbody:has(>.lvcard){grid-template-columns:1fr 1.05fr .95fr;column-gap:18px}#panel[data-p=who] #wbody>.lvcard{grid-row:1!important;grid-template-columns:70px 1fr;gap:10px;margin:0}#panel[data-p=who] .lvcard b{font-size:17px}#panel[data-p=who] .lvcard span{font-size:14px}#panel[data-p=who] #wbody>.lvnext{grid-row:2/8!important}#panel[data-p=who] #wbody>:is(.row,.stat){grid-column:2}#panel[data-p=who] #wbody>div:has(>form){grid-column:3;grid-row:1/6}#panel[data-p=who] #wbody>div form{margin:0}#panel[data-p=who] #wbody:has(>.lvcard)>#wout{grid-column:3;grid-row:6/8;margin:0}#panel[data-p=who] .stat{font-size:14.500px;gap:6px}
+}
+@media(max-height:480px){#panel[data-p=who] .lvcard svg{width:68px;height:68px}}
