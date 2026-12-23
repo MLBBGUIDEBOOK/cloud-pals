@@ -129,7 +129,7 @@ const Game=(()=>{
  const streakOf=c=>c===W.me&&!demo&&!fast&&typeof S.streak==='number'?S.streak:0,glow=(g,on)=>{if(on)g.traverse(o=>{if(o.isMesh&&o.material.emissive&&!o.material.keep){o.material.emissive.set('#ffc94a').convertSRGBToLinear();o.material.emissiveIntensity=.55}})};
  // ---- movement ----
  const inside=(s,x,z,p)=>s.r?(x-s.x)**2+(z-s.z)**2<(s.r+p)**2:Math.abs(x-s.x)<s.hx+p&&Math.abs(z-s.z)<s.hz+p;
- const under=(x,z,y,pad=.14)=>{let b=null;for(const s of W.solids)if(!s.gone&&s.top<=y+.42&&(!b||s.top>b.top)&&inside(s,x,z,pad))b=s;if(G.ground){const g=G.ground(x,z,y);if(g&&(!b||g.top>b.top))b=g}return b};
+ const under=(x,z,y,pad=.14)=>{let b=null;if(W.slopes&&W.slopes.length)b=Maker.slope(x,z,y,b);for(const s of W.solids)if(!s.gone&&s.top<=y+.42&&(!b||s.top>b.top)&&inside(s,x,z,pad))b=s;if(G.ground){const g=G.ground(x,z,y);if(g&&(!b||g.top>b.top))b=g}return b};
  // moved by another phone: a friend, or in a party one of the others when somebody else's phone leads them
  const afar=c=>c.net||!!NET&&NET.led(c);
  function knock(c,vx,vy,vz,t=.7){if(c.fly||c.flyN||c.safe>0||c.done||c.out)return false;if(afar(c)){if(NET&&W.phase==='run'){NET.hit(c,vx,vy,vz,t);c.safe=.6}return false}if(Power.block(c))return false;if(mod==='heart'&&W.phase==='run'){puff(c.x,c.y+.8,c.z,8,true);say(c,'bump');out(c);return true}if(c.big>0){vx*=.4;vz*=.4;vy*=.7;t*=.6}c.vx=vx;c.vz=vz;c.vy=vy;c.stun=t;c.safe=t+.55;c.on=null;c.dive=0;puff(c.x,c.y+.8,c.z,5,true);say(c,'bump');talk(c,'bump');if(c===W.me)shake=Math.max(shake,.55);if(Math.hypot(vx,vz)>5.4||vy>=5.4)hatOff(c,vx,vz);if(!c.you&&RNG()<.12)emote(c,any(['wow','sad','laugh']));if(rec())Replay.note('bump',c,1+Math.hypot(vx,vz)*.12+(c===W.me?.9:near(c)*1.2));return true}
@@ -284,7 +284,7 @@ const Game=(()=>{
   // footstep trails
   const tr=!demo&&!fast&&dt>0&&c.look&&byId(c.look.trail);if(tr&&tr.v!=='none'&&mv>.35&&!intro&&o.root.visible){c.trT=(c.trT||0)-dt;if(c.trT<0){c.trT=(c===W.me?.085:.2)*(S.calm?2.5:1);if(!dust||dust.pts.parent!==scene){dust=Dust(160);scene.add(dust.pts)}trailPuff(dust,tr,x-Math.sin(c.face)*.3,y+.05,z-Math.cos(c.face)*.3,.85)}}
   {const n=streakOf(c);if(n>=3&&dt>0&&o.root.visible&&!intro&&phase!=='show'){c.stT=(c.stT||0)-dt;if(c.stT<0){c.stT=n>=5&&mv>.35?.07:.3;if(S.calm)c.stT*=3;const d=dusty(),r=any(['#ffd45e','#fff0b8','#ffb52e']);if(n>=5&&mv>.35)d.add('spark',x-Math.sin(c.face)*.35+rnd(-.2,.2),y+rnd(.15,.7),z-Math.cos(c.face)*.35,{c:r,size:rnd(.22,.4),life:.7,vy:.3,spin:2});else d.add('spark',x+rnd(-.6,.6),y+rnd(.4,1.9),z+rnd(-.4,.4),{c:r,size:.2,life:.6,vy:.5})}}}
-  const fx=!demo&&!fast&&dt>0&&Gfx.q&&!S.calm&&c.look&&Zoo.def[c.look.pal]&&Zoo.def[c.look.pal].fx;if(fx&&o.root.visible&&Math.random()<dt*(c===W.me?4:1.2)){if(!dust||dust.pts.parent!==scene){dust=Dust(160);scene.add(dust.pts)}auraPuff(dust,fx,x,y,z,.55)}
+  const fx=!demo&&!fast&&dt>0&&Gfx.q&&!S.calm&&c.look&&(c.fxL===c.look?c.fxv:(c.fxL=c.look,c.fxv=Craft.fx(c.look)));if(fx&&o.root.visible&&Math.random()<dt*(c===W.me?4:1.2)){if(!dust||dust.pts.parent!==scene){dust=Dust(160);scene.add(dust.pts)}auraPuff(dust,fx,x,y,z,.55)}
   if(!demo&&!fast&&dt>0&&c.look&&Zoo.def[c.look.pal]&&Zoo.def[c.look.pal].grow&&o.root.visible)Spring.walk(c,scene,x,y,z,air||S.calm?0:mv*5,dt)
   if(o.cape||o.kite||o.flap||o.hold||o.fan)Pals.sway(o,W.clock+c.luck*9,mv,c.vy*(air||0));if(o.pet)o.pet.position.set(-1.75,2.5+Math.sin(W.clock*2.4+c.luck*9)*.16,-.35)}
  // ---- names and emotes over heads ----
