@@ -449,3 +449,6 @@ body.tray #fr{opacity:0;visibility:hidden}
 @media(orientation:portrait) and (max-height:720px){#ftspot{height:98px}#frogtalk{grid-template-columns:84px minmax(0,1fr) 46px;gap:6px 8px}#ftsay{padding:7px 50px 9px 13px;min-height:62px;margin-bottom:6px}#ftsay p{font-size:15.5px;line-height:1.22}#ftnote{font-size:13px;padding:1px 10px 2px}#ftform .puff,#ftin{height:48px;min-height:48px}#ftchips .puff{min-height:44px}}
 #frogtip.up{bottom:auto;top:calc(var(--et) + 118px);translate:-50%}@media(max-height:480px){#frogtip.up{top:calc(var(--et) + 62px)}}
 #ftconf{background:linear-gradient(90deg,#27b597 var(--w),#f0c878 0)!important}#ftchips{padding:0 2px 8px;margin-bottom:-7px}
+
+.bxd{display:flex;justify-content:center;gap:7px;margin:7px 0 -2px}.bxd i{width:10px;height:10px;border-radius:50%;background:#e9c98a}.bxd i.wk{border-radius:3px}.bxd i.on{background:#ff7f6e;width:24px;border-radius:9px}#bxtitle.dk{color:#6b3f1d;text-shadow:0 0 5px #fff6dc,0 2px 14px #fff6dc}
+@media(max-height:480px){.bxd{margin:3px 0 -3px}.bxd i{height:8px;width:8px}}
