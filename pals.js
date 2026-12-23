@@ -922,12 +922,14 @@ const Icons=(()=>{
   gift2:g=>{const e=grp(0,0,0,g);pad(1.9,1.3,.3,.2,'sky',0,0,0,e);const k=grp(.0,0,.3,e,.6);tor(.3,.12,'yel',0,.42,0,k);cyl(.09,.09,.9,'yel',0,-.25,0,k);for(const y of[-.45,-.65])pad(.3,.12,.16,.04,'yel',.18,y,0,k)},
   cloud:g=>{for(const[x,y,r]of[[0,.1,.78],[-.75,-.18,.55],[.75,-.18,.55],[-.32,-.3,.5],[.32,-.3,.5]])ball(r,'cream',x,y,0,g);for(const s of[-1,1]){ball(.09,'dark',s*.24,.08,.76,g,1,1.25,.5);ball(.09,'pink',s*.44,-.08,.7,g,1.2,.7,.5)}P.arc(.08,.028,m('dark'),0,-.04,.78,g,true)}
  };
- const got={},queue=[];let sc=null,cam=null,busy=0;
+ // the buttons on the home screen come first, and are kept for this visit so they are there at once after logging in
+ const FIRST=['market','style','quest','reward','pass','friends','gear','care','mail'],KEPT='cp_ic1';const got={},queue=[];try{const o=JSON.parse(sessionStorage.getItem(KEPT)||'{}');for(const k of FIRST)if(typeof o[k]==='string'&&/^data:image\/png;base64,[\w+/=]+$/.test(o[k]))got[k]=o[k]}catch(e){}
+ const keepIc=()=>{try{const o={};for(const k of FIRST)if(got[k])o[k]=got[k];sessionStorage.setItem(KEPT,JSON.stringify(o))}catch(e){}};let sc=null,cam=null,busy=0;
  function get(k){if(got[k])return got[k];if(!D[k]||!Lobby.shooter)return NOPIC;if(!sc){sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0xffd9c4,.74));const l=new T.DirectionalLight(0xfff2dc,.62),b=new T.DirectionalLight(0xdff4ff,.25);l.position.set(-4,7,8);b.position.set(6,1,3);sc.add(l,b);cam=new T.PerspectiveCamera(18,1,.1,40)}
   const g=new T.Group(),h=P.group(0,0,0,g);D[k](h);h.rotation.set(.2,-.42,0);sc.add(g);g.updateMatrixWorld(true);const q=new T.Box3().setFromObject(g),c=q.getCenter(new T.Vector3()),s=q.getSize(new T.Vector3());g.position.set(-c.x,-c.y,-c.z);const z=Math.max(s.x,s.y)/2/Math.tan(PI/20)*1.05+s.z/2;cam.position.set(0,0,z);cam.lookAt(0,0,0);
   const r=Lobby.shooter(144,144);r.setClearColor(0,0);r.render(sc,cam);got[k]=r.domElement.toDataURL();sc.remove(g);P.free(g);return got[k]}
  // icons in new windows are taken one at a time, so a screen always opens at once
- const step=()=>{busy=0;const i=[...document.querySelectorAll('img[data-ic]')].find(i=>!i.dataset.ok);if(!i)return;const k=i.dataset.ic;for(const j of document.querySelectorAll(`img[data-ic="${k}"]`)){j.src=get(k);j.dataset.ok=1}busy=setTimeout(step,12)};
+ const step=()=>{busy=0;const all=[...document.querySelectorAll('img[data-ic]')].filter(i=>!i.dataset.ok),i=all.find(i=>FIRST.includes(i.dataset.ic)&&i.closest('#dock,#passb,#fr'))||all.find(i=>i.offsetParent)||all[0];if(!i)return;const k=i.dataset.ic;for(const j of document.querySelectorAll(`img[data-ic="${k}"]`)){j.src=get(k);j.dataset.ok=1}if(FIRST.includes(k)&&!all.some(j=>j!==i&&j.dataset.ic!==k&&FIRST.includes(j.dataset.ic)))keepIc();busy=setTimeout(step,12)};
  const fill=()=>{document.querySelectorAll('img[data-ic]').forEach(i=>{if(!i.dataset.ok&&got[i.dataset.ic]){i.src=got[i.dataset.ic];i.dataset.ok=1}});if(!busy)busy=setTimeout(step,12)};
  const img=(k,c='')=>`<img class="ic ${c}" alt="" data-ic="${k}" ${got[k]?`data-ok="1" src="${got[k]}"`:`src="${NOPIC}"`}>`;
  // coins and diamonds use these pictures everywhere, also inside older drawings
@@ -1129,7 +1131,7 @@ const Snd=(()=>{
  // ---- layers ----
  const end=(src,when,n)=>{live++;src.onended=()=>{live--}};
  // o: f start, to end pitch, t length, v volume, type, at delay, a attack, pan, wet amount, fm
- function tone(o){if(!ac||live>46&&!o.keep)return;const n=o.abs||ac.currentTime+(o.at||0),t=o.t||.2,q=ac.createOscillator(),g=ac.createGain();q.type=o.type||'sine';q.frequency.setValueAtTime(o.f,n);if(o.mid){q.frequency.exponentialRampToValueAtTime(o.mid,n+t*.4);q.frequency.exponentialRampToValueAtTime(o.to||o.f,n+t)}else if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,n+t);
+ function tone(o){if(!ac||live>46&&!o.keep||!Number.isFinite(o.f))return;const n=o.abs||ac.currentTime+(o.at||0),t=o.t||.2,q=ac.createOscillator(),g=ac.createGain();q.type=o.type||'sine';q.frequency.setValueAtTime(o.f,n);if(o.mid){q.frequency.exponentialRampToValueAtTime(o.mid,n+t*.4);q.frequency.exponentialRampToValueAtTime(o.to||o.f,n+t)}else if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,n+t);
   if(o.vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.vib;lg.gain.value=o.f*(o.dep||.05);l.connect(lg).connect(q.frequency);l.start(n);l.stop(n+t+.05)}
   g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(Math.max(.0002,o.v||.2),n+(o.a||.005));if(o.hold)g.gain.setValueAtTime(o.v,n+o.hold);g.gain.exponentialRampToValueAtTime(.0001,n+t);
   let e=q;if(o.lp){const f=ac.createBiquadFilter();f.type=o.ft||'lowpass';f.frequency.setValueAtTime(o.lp,n);if(o.lp2)f.frequency.exponentialRampToValueAtTime(o.lp2,n+t);f.Q.value=o.q||.7;e.connect(f);e=f}e.connect(g);place(g,o);end(q);q.start(n);q.stop(n+t+.03)}
@@ -1253,17 +1255,19 @@ const Snd=(()=>{
   if(st===0)tri.forEach((f,j)=>tone({...o,f,t:six*15.5,v:.05,a:.12,type:'sawtooth',lp:760,pan:(j-1)*.4}));
   if(s.drum!=='soft'&&st%4===2||s.drum==='soft'&&(st===4||st===10))tri.forEach((f,j)=>tone({...o,f:f*2,t:.16,v:.055,type:'triangle',pan:(j-1)*.35}));
   // melody rests every fourth loop so it doesn't get tiring
-  const c=s.lead[bar][st>>1];if(!(st&1)&&c!=='.'&&loop!==2){const f=mtof(deg(s.key+(s.oct||0),parseInt(c,16)));
+  const c=s.lead[bar][st>>1];if(!(st&1)&&c&&/[0-9a-f]/i.test(c)&&loop!==2){const f=mtof(deg(s.key+(s.oct||0),parseInt(c,16)));
    if(s.inst==='mallet'){tone({...o,f,t:.42,v:.26});tone({...o,f:f*4,t:.1,v:.05});tone({...o,f:f*2,t:.2,v:.05})}
    else if(s.inst==='pluck'){tone({...o,f,t:.26,v:.24,type:'triangle',lp:3200,lp2:700});tone({...o,f:f*2,t:.08,v:.05})}
    else if(s.inst==='bell'){tone({...o,f,t:1.1,v:.19});tone({...o,f:f*2.76,t:.35,v:.035});tone({...o,f:f*2,t:.7,v:.05})}
    else{tone({...o,f,t:.24,v:.16,a:.014,type:'sawtooth',lp:1500,lp2:2600});tone({...o,f:f*1.006,t:.24,v:.11,a:.014,type:'square',lp:1300,pan:.2});tone({...o,f,t:.2,v:.12})}}
   if(loop===2&&st%2===0){const d=[ch,ch+2,ch+4,ch+7][(st>>1)%4];tone({...o,f:mtof(deg(s.key+(s.oct||0),d)),t:.2,v:.12,type:'triangle',lp:2400,pan:st%4?.4:-.4})}
   return six}
+ // every song has 8 chords and 8 lines of 8 notes. Used by the tests
+ const checkSongs=()=>Object.keys(SONGS).filter(k=>{const s=SONGS[k];return!s.ch||s.ch.length!==8||!s.ch.every(Number.isFinite)||!s.lead||s.lead.length!==8||!s.lead.every(l=>/^[0-9a-f.]{8}$/i.test(l))||!DR[s.drum]||!BS[s.bass]||!(s.bpm>40)||!(s.key>30)});
  const pump=()=>{if(!ac||ac.state!=='running'||document.hidden)return;if(want&&(!cur||cur.id!==want))song(want);if(!cur)return;if(next<ac.currentTime-.3)next=ac.currentTime+.06;let n=0;while(next<ac.currentTime+.26&&n++<12)next+=beat(next,rate)};
  setInterval(pump,80);
  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
  // offline check of loudness (used while testing)
  async function measure(fn,sec){const keepAc=[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live];const c=new OfflineAudioContext(2,Math.floor(44100*sec),44100);live=-9999;build(c);fn({song:id=>{const g=c.createGain();g.gain.value=SONGS[id].vol||1;g.connect(musBus);cur={id,s:SONGS[id],g,i:0};let t=.05;while(t<sec-.1)t+=beat(t,1)},play,voice});const b=await c.startRendering();[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live]=keepAc;const d=b.getChannelData(0);let s=0,pk=0,win=0,best=0;const W=4410;for(let i=0;i<d.length;i++){s+=d[i]*d[i];win+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]));if(i%W===W-1){best=Math.max(best,win/W);win=0}}const db=x=>+(10*Math.log10(x+1e-9)).toFixed(1);return{avg:db(s/d.length),loud:db(best),peak:+pk.toFixed(2)}}
- return{play,voice,song,levels,wake,lower,tone,hiss,runUp,measure,FX,SONGS,VOX,speed:r=>rate=r,heat,air,hush:q=>quietAll=q,get cur(){return cur&&cur.id}};
+ return{checkSongs,play,voice,song,levels,wake,lower,tone,hiss,runUp,measure,FX,SONGS,VOX,speed:r=>rate=r,heat,air,hush:q=>quietAll=q,get cur(){return cur&&cur.id}};
 })();

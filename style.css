@@ -462,3 +462,4 @@ body[data-view=lvup] #lvui.sprg #spttl{visibility:hidden;left:50%;translate:-50%
 #skiph{position:fixed;left:50%;translate:-50%;bottom:calc(var(--edge) + 14px);z-index:5;font-size:15px;font-weight:700;color:#fff0c4;text-shadow:0 0 4px #6b3f1d,0 0 4px #6b3f1d,0 2px 6px #6b3f1d;pointer-events:none}#skiph[hidden]{display:none}
 button:active{transition-duration:.05s!important}
 #hud,#jump,#dive,#usepw{transition:opacity .35s,transform .2s cubic-bezier(.3,2,.5,1)}body.intro :is(#hud,#jump,#dive,#usepw){opacity:0;pointer-events:none!important}body.intro #hud *{pointer-events:none!important}
+img.ic[data-ic]:not([data-ok]){border-radius:38%;background:radial-gradient(circle at 40% 35%,#fffaf0,#ffe9b8 70%);opacity:.75;animation:icwait 1s infinite alternate ease-in-out}@keyframes icwait{to{opacity:.4}}

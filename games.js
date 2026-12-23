@@ -943,12 +943,13 @@ GAMES.push(
   const mk=y=>{const o=new T.Group();body(o,y);return W.crowdGeo(W.geo(o),10)};s.g0=mk(0);s.g1=mk(1);s.gh=[];const TN=['#ffffff','#d9f3ff','#fff0c9','#d8f7e4','#ffe2d6'];for(let i=0;i<10;i++){W.paint(s.g0,i,TN[i%5]);W.paint(s.g1,i,TN[i%5]);s.gh.push({i,on:0,t:i<M.g?i*.5:2+(i-M.g+1)*9,x:0,z:0,a:0,k:M.big&&i===0?1.9:1,w:0,s:0,f:0})}
   {const o=new T.Group();gBall(.9,gMat('#ffffff'),0,1.05,0,o,1,1.05,1);gCyl(.9,1.05,.7,'#ffffff',0,.6,0,o,24);for(let i=0;i<9;i++){const a=i/9*6.2832;gBall(.3,gMat('#ffffff'),Math.sin(a)*.8,.26,Math.cos(a)*.8,o)}for(const q of[-1,1])gBall(.16,gMat('#4a3440'),q*.32,1.2,.84,o,1,1.3,.4);s.sh=W.crowdGeo(W.geo(o),W.players.length);for(let i=0;i<W.players.length;i++)W.put(s.sh,i,0,-60,0,.01)}},
  still(W){posed(this,W,(c,i)=>{c.x=(i-1.5)*2.2;c.z=4.5;c.s={}});const s=W.s;[[-6.5,5],[-2,8],[5.8,6.5]].forEach(([x,z],i)=>W.put(i===1?s.g1:s.g0,i,x,.2,z,1.15,[1.2,0,-1][i]))},
- looks:(c,g)=>{const ex=g.x-c.x,ez=g.z-c.z,d=Math.hypot(ex,ez)||1;return d<10&&(Math.sin(c.face)*ex+Math.cos(c.face)*ez)/d>.55},
+ // a pal who stands still too long gets bored, and bored pals scare nobody
+ looks:(c,g)=>{if(c.s.idle>2.6)return false;const ex=g.x-c.x,ez=g.z-c.z,d=Math.hypot(ex,ez)||1;return d<10&&(Math.sin(c.face)*ex+Math.cos(c.face)*ez)/d>.55},
  pop(g,W,t){g.on=0;g.t=t;g.w=0;W.puff(g.x,1.3*g.k,g.z,10,true,'#ffffff')},
- step(dt,W,run){const s=W.s,M=W.M,L=W.alive(),sp=3.5+W.time*.036;
-  for(const g of s.gh){if(!g.on){W.put(s.g0,g.i,0,-60,0,.01);W.put(s.g1,g.i,0,-60,0,.01);if(run&&g.i<M.m&&(g.t-=dt)<0&&L.length){let c=null,m=1e9;for(const e of L){const n=s.gh.filter(q=>q.on&&q.c===e).length*(M.twin?1:3)+RNG()*3;if(n<m){m=n;c=e}}const a=M.twin&&s.gh.some(q=>q.on&&q.c===c)?c.face+Math.PI+rnd(-.5,.5):rnd(0,6.28);g.c=c;g.x=clamp(c.x+Math.sin(a)*8,-12,12);g.z=clamp(c.z+Math.cos(a)*8,-12,12);g.on=1;g.s=0;g.w=0;g.age=0;W.say(g,'boo',{v:.4,k:g.k>1?.7:1})}continue}
+ step(dt,W,run){const s=W.s,M=W.M,L=W.alive(),sp=3.5+W.time*.036;for(const c of L){const q=c.s;if(q.ix===undefined||Math.hypot(c.x-q.ix,c.z-q.iz)>.7||Math.abs(Math.atan2(Math.sin(c.face-q.ia),Math.cos(c.face-q.ia)))>.6){q.ix=c.x;q.iz=c.z;q.ia=c.face;q.idle=0}else if(run)q.idle+=dt}
+  for(const g of s.gh){if(!g.on){W.put(s.g0,g.i,0,-60,0,.01);W.put(s.g1,g.i,0,-60,0,.01);if(run&&g.i<M.m&&(g.t-=dt)<0&&L.length){let c=null,m=1e9;for(const e of L){const n=(e.s.idle>2.6?-4:0)+s.gh.filter(q=>q.on&&q.c===e).length*(M.twin?1:3)+RNG()*3;if(n<m){m=n;c=e}}const a=c.s.idle>2.6||M.twin&&s.gh.some(q=>q.on&&q.c===c)?c.face+Math.PI+rnd(-.5,.5):rnd(0,6.28);g.c=c;g.x=clamp(c.x+Math.sin(a)*8,-12,12);g.z=clamp(c.z+Math.cos(a)*8,-12,12);g.on=1;g.s=0;g.w=0;g.age=0;W.say(g,'boo',{v:.4,k:g.k>1?.7:1})}continue}
    g.s=Math.min(1,g.s+dt*2.4);g.age+=dt;if(!g.c||g.c.out||g.age>16){this.pop(g,W,rnd(.6,1.6));continue}const c=g.c,ex=c.x-g.x,ez=c.z-g.z,d=Math.hypot(ex,ez)||1,lk=run&&c.stun<=0&&this.looks(c,g);
-   if(lk){g.w+=dt;g.f=Math.min(1,g.f+dt*8);if(g.w>1.5*g.k){W.say(g,'boing',{k:1.5,v:.5});if(c===W.me){W.big('Shooed!','',650);W.n.cool=(W.n.cool||0)+1}this.pop(g,W,rnd(.8,2.2));continue}}else{g.w=Math.max(0,g.w-dt*.5);g.f=Math.max(0,g.f-dt*4);if(run&&g.s>=1){const v=sp/(g.k>1?1.35:1)*(c.safe>0?.3:1);g.x+=ex/d*v*dt;g.z+=ez/d*v*dt}}
+   if(lk){g.w+=dt;g.f=Math.min(1,g.f+dt*8);if(g.w>1.5*g.k){W.say(g,'boing',{k:1.5,v:.5});if(c===W.me){W.big('Shooed!','',650);W.n.cool=(W.n.cool||0)+1}this.pop(g,W,rnd(.8,2.2));continue}}else{g.w=Math.max(0,g.w-dt*.5);g.f=Math.max(0,g.f-dt*4);if(run&&g.s>=1){const v=sp*(c.s.idle>2.6?1.9:1)/(g.k>1?1.35:1)*(c.safe>0?.3:1);g.x+=ex/d*v*dt;g.z+=ez/d*v*dt}}
    for(const e of s.gh)if(e!==g&&e.on){const x=g.x-e.x,z=g.z-e.z,q=Math.hypot(x,z)||.01;if(q<1.7){g.x+=x/q*dt*2.5;g.z+=z/q*dt*2.5}}
    g.a=Math.atan2(ex,ez);const y=.25+Math.sin(W.clock*2.4+g.i)*.14,wb=lk?Math.sin(W.clock*34)*.05:Math.sin(W.clock*3+g.i)*.08;W.put(lk?s.g1:s.g0,g.i,g.x+wb,y,g.z,Math.max(.01,g.s*g.k*.82),g.a,lk?-.12:.1);W.put(lk?s.g0:s.g1,g.i,0,-60,0,.01);
    if(run&&g.s>=1&&!lk)for(const e of L)if(!e.out&&e.safe<=0&&Math.hypot(e.x-g.x,e.z-g.z)<.55+.55*g.k&&e.y<2.2*g.k){if(winHurt(e,W,ex/d*6,ez/d*6,6)){e.s.boo=1.7;W.say(e,'boo');if(e===W.me)W.big('Boo!','',700)}this.pop(g,W,rnd(1,2.5));break}}
@@ -1714,12 +1715,12 @@ GAMES.push(
  bot(c,dt,o,W){const s=W.s,q=c.s;if(q.ko)return;const up=()=>{if((q.pt=(q.pt||0)-dt)<0){q.pt=.24;this.press(c,W)}};if(q.lo===undefined)q.lo=2.2+c.y*.1+rnd(0,2.2)*(1.3-c.skill)-(RNG()<.12*(1.2-c.skill)?3:0);if(q.a<q.lo+(this.TOP-c.y)*.33)q.up=1;if(q.up){let v=null;for(const e of s.vn||[])if(Math.hypot(e.x-c.x,e.z-c.z)<4&&c.y<3)v=e;if(v)W.go(c,o,v.x,v.z,.3);else up();if(q.a>this.AIR-.6){q.up=0;q.lo=undefined}return}
   q.t=(q.t||0)-dt;if(q.t<0||!q.g||q.g.on===0||q.g.has===0){q.t=rnd(.8,1.6);let m=-99;q.g=null;for(const f of[...s.it.filter(f=>f.on),...s.cl.filter(e=>e.has&&e.op>.5)]){const y=f.y||.6,k=f.k===undefined?1:f.k,d=Math.hypot(f.x-c.x,f.z-c.z);let n=0;for(const e of W.players)if(e!==c&&Math.hypot(e.x-f.x,e.z-f.z)<1.6)n++;const v=this.V[k]*1.2*(.6+c.skill)-d*.5-Math.abs(y-c.y)*.25-n+rnd(0,2);if(v>m){m=v;q.g=f}}q.sl=rnd(0,.6)*(1.2-c.skill)}const f=q.g;if(!f)return;if((q.sl-=dt)>0)return;const d=W.go(c,o,f.x,f.z,.1),y=(f.y||.6)-.4;if(c.y<y-.4)up();else if(c.y>y+2.2&&d<c.y*1.1&&c.cool<=0&&RNG()<dt*4)o.dive=true}});
 if(T){const mk=(vol,bpm,key,ch,lead,inst,drum,bass,oct)=>({vol,bpm,key,ch:[...ch].map(Number),lead:lead.split(' '),inst,drum,bass,...(oct?{oct}:{})});Object.assign(Snd.SONGS,{
- m_fishing:mk(.95,104,57,'14251645','3...5.3. 1...6... 2.4.6.4. 5...... 3.5.8.5. 6.4.1... 4.3.2.4. 5.......','pluck','soft','walk'),
+ m_fishing:mk(.95,104,57,'14251645','3...5.3. 1...6... 2.4.6.4. 5....... 3.5.8.5. 6.4.1... 4.3.2.4. 5.......','pluck','soft','walk'),
  m_pizzas:mk(1,152,62,'15261545','5.5.6.5. 8.7.5... 6.6.7.6. 9.8.6... 5.3.5.8. a.9.8.6. 4.6.8.6. 7.5.4.2.','pluck','pop','bounce'),
  m_starfall:mk(.95,120,64,'16451625','8.5.3.5. 6.3.1... 4.6.8.a. 9.7.5... 8.a.c.a. 8.6.5.3. 2.4.6.8. 7.......','bell','soft','long'),
  m_bugs:mk(1,140,60,'14141525','1.2.3.5. 4.6.4... 1.2.3.5. 8.6.4... 3.5.6.5. 4.3.2.4. 5.6.7.9. 5...4.2.','mallet','tick','walk'),
  m_hoops:mk(1,112,55,'66446655','6.6...8. 6.5.3... 4.4...6. 8.6.4... 6.8.a.8. 6.5.3.5. 5.5.7.9. 7.5.2...','pluck','stomp','drive'),
- m_cannons:mk(1,138,57,'16141654','1.1.3.5. 6.5.3... 1.1.4.6. 8...... 5.5.6.8. a.8.6.3. 5.7.9.7. 4.3.2...','mallet','stomp','bounce'),
+ m_cannons:mk(1,138,57,'16141654','1.1.3.5. 6.5.3... 1.1.4.6. 8....... 5.5.6.8. a.8.6.3. 5.7.9.7. 4.3.2...','mallet','stomp','bounce'),
  m_tiles:mk(1,125,60,'16451645','5...8... 6...3... 4.6.8... 5.7.9... 8.5.3.5. 6.8.a.8. 6.4.6.8. 9.7.5...','bell','pop','drive'),
  m_pearls:mk(.9,96,53,'14162545','5.....3. 4...6... 5.8...5. 6...3... 4.6.8... 9...7.5. 6.4.1.4. 5.......','bell','soft','long')});
 Object.assign(Ends.A,Ends.more(({up,ei,eo,sm,at,gone,sz,spin,poof,once,ctx})=>({
@@ -1942,10 +1943,10 @@ GAMES.push(
 );
 if(T){const mk=(vol,bpm,key,ch,lead,inst,drum,bass,oct)=>({vol,bpm,key,ch:[...ch].map(Number),lead:lead.split(' '),inst,drum,bass,...(oct?{oct}:{})});Object.assign(Snd.SONGS,{
  m_tug:mk(1,116,55,'11445511','1.1.3.5. 5.3.1... 4.4.6.8. 8.6.4... 5.5.7.9. 9.7.5... 8.5.3.5. 1.......','mallet','stomp','bounce'),
- m_forts:mk(.95,132,60,'16251645','5.3.5.8. 6...3... 4.2.4.6. 5...... 8.6.5.3. 6.5.3.1. 4.6.8.6. 7.5.....','bell','drive','drive'),
+ m_forts:mk(.95,132,60,'16251645','5.3.5.8. 6...3... 4.2.4.6. 5....... 8.6.5.3. 6.5.3.1. 4.6.8.6. 7.5.....','bell','drive','drive'),
  m_eggs:mk(.95,112,62,'14151451','3.1.3.5. 6.4.6... 5.3.5.8. 7...5... 3.3.5.5. 6.6.4... 5.4.3.2. 1.......','pluck','soft','walk'),
  m_jigsaw:mk(.95,108,58,'15641564','8.5.3... 7.5.2... 6.3.1... 4.6.8... 5.8.a.8. 9.7.5... 8.6.3... 4...6...','mallet','tick','walk'),
- m_copycat:mk(1,122,57,'16451645','1.3.5.3. 8...6... 4.6.4.2. 5...... 5.5.8.8. 6.6.3.3. 4.5.6.8. 7.......','pluck','pop','drive'),
+ m_copycat:mk(1,122,57,'16451645','1.3.5.3. 8...6... 4.6.4.2. 5....... 5.5.8.8. 6.6.3.3. 4.5.6.8. 7.......','pluck','pop','drive'),
  m_blend:mk(.9,98,56,'61524151','6..3..1. 8..5..3. 7..5..2. 9..7..5. 4..6..8. 8..5..3. 5..2..5. 1.......','bell','tick','bounce')
 });
 Object.assign(Ends.A,Ends.more(({up,ei,eo,sm,at,gone,sz,spin,poof,once,ctx})=>({
