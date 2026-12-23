@@ -1152,7 +1152,8 @@ const Snd=(()=>{
   // a small, light room
   const n=Math.floor(ac.sampleRate*1.1),ir=ac.createBuffer(2,n,ac.sampleRate);for(let k=0;k<2;k++){const b=ir.getChannelData(k);let lp=0;for(let i=0;i<n;i++){lp+=(Math.random()*2-1-lp)*.45;b[i]=lp*Math.pow(1-i/n,3.2)}}
   const cv=ac.createConvolver();cv.buffer=ir;wet=ac.createGain();wet.gain.value=.55;const ret=ac.createGain();ret.gain.value=.5;wet.connect(cv).connect(ret).connect(fxBus);levels()}
- const levels=()=>{if(!ac)return;const m=S.mute?0:1;musBus.gain.value=m*Math.pow(S.music/100,1.5)*1.3;fxBus.gain.value=m*Math.pow(S.fx/100,1.5)*2.1};
+ let softK=1;const soft=k=>{if(k===softK)return;softK=k;if(ac)musBus.gain.setTargetAtTime((S.mute?0:1)*Math.pow(S.music/100,1.5)*1.3*k,ac.currentTime,.12)};
+ const levels=()=>{if(!ac)return;const m=S.mute?0:1;musBus.gain.cancelScheduledValues(0);musBus.gain.value=softK*m*Math.pow(S.music/100,1.5)*1.3;fxBus.gain.value=m*Math.pow(S.fx/100,1.5)*2.1};
  const wake=()=>{if(ac){if(ac.state==='suspended'&&!document.hidden)ac.resume();return}try{build(new(window.AudioContext||window.webkitAudioContext)());next=ac.currentTime+.15}catch(e){}};
  // ---- layers ----
  const end=(src,when,n)=>{live++;src.onended=()=>{live--}};
@@ -1295,5 +1296,5 @@ const Snd=(()=>{
  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
  // offline check of loudness (used while testing)
  async function measure(fn,sec){const keepAc=[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live];const c=new OfflineAudioContext(2,Math.floor(44100*sec),44100);live=-9999;build(c);fn({song:id=>{const g=c.createGain();g.gain.value=SONGS[id].vol||1;g.connect(musBus);cur={id,s:SONGS[id],g,i:0};let t=.05;while(t<sec-.1)t+=beat(t,1)},play,voice});const b=await c.startRendering();[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live]=keepAc;const d=b.getChannelData(0);let s=0,pk=0,win=0,best=0;const W=4410;for(let i=0;i<d.length;i++){s+=d[i]*d[i];win+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]));if(i%W===W-1){best=Math.max(best,win/W);win=0}}const db=x=>+(10*Math.log10(x+1e-9)).toFixed(1);return{avg:db(s/d.length),loud:db(best),peak:+pk.toFixed(2)}}
- return{checkSongs,play,voice,song,levels,wake,lower,tone,hiss,runUp,measure,FX,SONGS,VOX,speed:r=>rate=r,heat,air,hush:q=>quietAll=q,get cur(){return cur&&cur.id}};
+ return{checkSongs,play,voice,song,levels,soft,wake,lower,tone,hiss,runUp,measure,FX,SONGS,VOX,speed:r=>rate=r,heat,air,hush:q=>quietAll=q,get cur(){return cur&&cur.id}};
 })();
