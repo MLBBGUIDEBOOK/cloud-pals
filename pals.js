@@ -1303,3 +1303,20 @@ const Snd=(()=>{
  async function measure(fn,sec){const keepAc=[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live];const c=new OfflineAudioContext(2,Math.floor(44100*sec),44100);live=-9999;build(c);fn({song:id=>{const g=c.createGain();g.gain.value=SONGS[id].vol||1;g.connect(musBus);cur={id,s:SONGS[id],g,i:0};let t=.05;while(t<sec-.1)t+=beat(t,1)},play,voice});const b=await c.startRendering();[ac,out,musBus,duck,fxBus,wet,noiseBuf,cur,next,live]=keepAc;const d=b.getChannelData(0);let s=0,pk=0,win=0,best=0;const W=4410;for(let i=0;i<d.length;i++){s+=d[i]*d[i];win+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]));if(i%W===W-1){best=Math.max(best,win/W);win=0}}const db=x=>+(10*Math.log10(x+1e-9)).toFixed(1);return{avg:db(s/d.length),loud:db(best),peak:+pk.toFixed(2)}}
  return{checkSongs,play,voice,song,levels,soft,wake,lower,tone,hiss,runUp,measure,FX,SONGS,VOX,speed:r=>rate=r,heat,air,hush:q=>quietAll=q,get cur(){return cur&&cur.id}};
 })();
+// ==== Comfort: bigger text, shapes next to colours, less shaking and flashing, and where the buttons sit ====
+const Comfort=(()=>{
+ // the buttons belong to this phone or tablet, the rest is saved with the account
+ const KEY='cp_btn',B={left:false,size:100,see:0};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');B.left=o.left===true;if(Number.isFinite(o.size))B.size=Math.max(80,Math.min(140,o.size));if(Number.isFinite(o.see))B.see=Math.max(0,Math.min(70,o.see))}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}apply()};
+ function apply(){const h=document.documentElement,s=h.style;h.classList.toggle('lefty',B.left);s.setProperty('--bs',B.size/100);s.setProperty('--bo',1-B.see/100);if(typeof S!=='object')return;s.setProperty('--tx',[1,1.12,1.24][S.txt]||1);h.classList.toggle('shapes',!!S.cb);h.classList.toggle('soft',!!S.soft)}
+ const side=run=>run!==B.left?'left':'right',Side=run=>run!==B.left?'Left side':'Right side';
+ // each team has its own shape: circle, triangle, square and star
+ const PTS=[null,[[0,1.12],[1,-.62],[-1,-.62]],[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,r=i%2?.52:1.15;return[Math.sin(a)*r,Math.cos(a)*r]})];
+ const svg=(i,c,s=18)=>`<svg class="tmark" viewBox="-1.500 -1.500 3 3" width="${s}" height="${s}" aria-hidden="true">${i?`<path d="M${PTS[i%4].map(p=>p[0]+' '+-p[1]).join('L')}z"`:'<circle r=".95"'} fill="${c}" stroke="#6b3f1d" stroke-width=".32" stroke-linejoin="round"/></svg>`;
+ function shape(i,k=1){const s=new T.Shape();if(!(i%4))s.absarc(0,0,k,0,Math.PI*2);else PTS[i%4].forEach((p,j)=>s[j?'lineTo':'moveTo'](p[0]*k,p[1]*k));return s}
+ // a flat outline that lies around a pal's feet
+ function ring(i){const s=shape(i,.8);s.holes.push(new T.Path(shape(i,.55).getPoints(24)));const g=new T.ExtrudeGeometry(s,{depth:.08,bevelEnabled:false,curveSegments:24});g.rotateX(-Math.PI/2);return g}
+ const flat=(i,k)=>new T.ShapeGeometry(shape(i,k),20).rotateX(-Math.PI/2);
+ // a sign with the team's shape that floats over its side
+ function sign(i,c){const g=new T.Group(),m=(x,k,z)=>{const q=new T.Mesh(new T.ShapeGeometry(shape(i,k),24),new T.MeshBasicMaterial({color:new T.Color(x).convertSRGBToLinear(),side:T.DoubleSide}));q.position.z=z;q.rec=1;g.add(q)};m('#6b3f1d',1.05,0);m('#fffdf2',.93,.02);m(c,.74,.04);return g}
+ return{B,save,apply,side,Side,svg,ring,flat,sign}})();
