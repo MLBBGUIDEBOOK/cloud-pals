@@ -470,7 +470,7 @@ body[data-view=lvup] #lvui.sprg #spttl{visibility:hidden;left:50%;translate:-50%
 @media(orientation:portrait){#psbtns{flex-wrap:wrap;right:var(--er)}}
 
 #cut{position:fixed;inset:0;z-index:6;pointer-events:none;background:linear-gradient(#8fd6f7,#d8f1fb);opacity:0;transition:opacity .5s ease-out}#cut.on{opacity:1;transition:opacity .34s ease-in}#cut.now{opacity:1;transition:none}
-#skiph{position:fixed;left:50%;translate:-50%;bottom:calc(var(--eb) + 14px);z-index:5;font-size:15px;font-weight:700;color:#fff0c4;text-shadow:0 0 4px #6b3f1d,0 0 4px #6b3f1d,0 2px 6px #6b3f1d;pointer-events:none}#skiph[hidden]{display:none}
+
 button:active{transition-duration:.05s!important}
 #hud,#jump,#dive,#usepw{transition:opacity .35s,transform .2s cubic-bezier(.3,2,.5,1)}body.intro :is(#hud,#jump,#dive,#usepw){opacity:0;pointer-events:none!important}body.intro #hud *{pointer-events:none!important}
 img.ic[data-ic]:not([data-ok]){border-radius:38%;background:radial-gradient(circle at 40% 35%,#fffaf0,#ffe9b8 70%);opacity:.75;animation:icwait 1s infinite alternate ease-in-out}@keyframes icwait{to{opacity:.4}}
@@ -579,3 +579,4 @@ body.tutor[data-les=pause] #hbtns{visibility:visible}body.tutor[data-les=pause] 
 body.tutor #frogtip{display:none}.kx.sm kbd{padding:0 0 5px}.kx kbd{min-width:0}
 #tutkeys{z-index:2}body.tutor[data-les=pause] #hbtns{position:fixed;right:calc(var(--er) + 124px);top:var(--et)}
 #tut.soft.held #tuthole{box-shadow:inset 0 0 0 5px #ffe58a}body.tutor.paused #hbtns{visibility:hidden!important}
+#watch{min-height:46px!important;padding:0 26px 4px!important;font-size:17px}body.race.bye:not(.podium) #spy:not([hidden]){bottom:calc(var(--eb) + 72px)}
