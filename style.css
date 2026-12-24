@@ -580,3 +580,19 @@ body.tutor #frogtip{display:none}.kx.sm kbd{padding:0 0 5px}.kx kbd{min-width:0}
 #tutkeys{z-index:2}body.tutor[data-les=pause] #hbtns{position:fixed;right:calc(var(--er) + 124px);top:var(--et)}
 #tut.soft.held #tuthole{box-shadow:inset 0 0 0 5px #ffe58a}body.tutor.paused #hbtns{visibility:hidden!important}
 #watch{min-height:46px!important;padding:0 26px 4px!important;font-size:17px}body.race.bye:not(.podium) #spy:not([hidden]){bottom:calc(var(--eb) + 72px)}
+
+/* ranks */
+#franks{display:flex;flex-wrap:wrap;gap:2px 4px;justify-content:center;align-items:center;margin:0 0 6px;min-height:40px}#franks i{display:block;line-height:0;animation:zoom .35s cubic-bezier(.3,1.9,.5,1) both}#franks svg{width:24px;height:24px}#franks .me svg{width:34px;height:34px}#franks .me{border-radius:50%;background:#dff7c9;box-shadow:0 0 0 3px #45d23a;padding:3px;margin-right:6px}
+.rshield{width:26px;height:26px;flex:none}.rtr{display:grid;gap:3px;justify-items:center;background:#fff0b3;border-radius:18px;padding:6px 14px 8px}.rtr b{display:flex;align-items:center;gap:6px}.rtr small{font-size:14px;line-height:1.2}
+.tdots{display:inline-flex;gap:5px;flex:none}.tdots b{width:14px;height:14px;border-radius:50%;border:3px solid #c98a4e;background:#fff8e2}.tdots .on{background:#ff9f43}
+#find .fcard{margin-top:auto}#rtrial p{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;background:#fff0b3;border-radius:16px;padding:5px 12px;font-size:15px;font-weight:700;line-height:1.2}#rtrial svg{flex:none}
+#rkold{position:relative}#rkold span{display:block}#rkold span+span{position:absolute;inset:0}
+#rankup.up #rkold{animation:rkshake 1.25s linear both}#rankup.up #rkold span{animation:rkbit .75s 1.25s cubic-bezier(.2,.7,.5,1) both}#rankup.up #rknew{animation:zoom .8s 1.9s cubic-bezier(.3,1.9,.5,1) both}#rankup.up #rktitle,#rankup.up #rkname,#rankup.up #rkok{animation:rkin .4s 2.4s both}
+#rknew svg{filter:drop-shadow(0 0 22px #fff6c4)}@keyframes rkshake{0%{transform:scale(.6)}18%{transform:none}30%,50%,70%,90%{transform:translate(-5px,2px) rotate(-3deg)}40%,60%,80%,100%{transform:translate(5px,-2px) rotate(3deg)}}@keyframes rkbit{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}@keyframes rkin{from{opacity:0;transform:translateY(14px)}}
+body.calm #rankup.up *{animation:none!important}
+
+/* the result: two halves side by side, with the buttons always in sight */
+#result .fcard{width:min(100%,640px);padding:12px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:start;max-height:100%;overflow-y:auto;grid-auto-rows:max-content}
+#result h2,#result .two{grid-column:1/-1}#result h2{margin:0}#rrow,#rmsg,#rtrial,#rgoal{grid-column:1;margin:0!important}#rxp,#rpals{grid-column:2;margin:0!important}#rxp{grid-row:2/span 4}#rpals{grid-row:6}
+#result:not(:has(#rxp:not([hidden]),#rpals:not([hidden]))) .fcard{grid-template-columns:1fr;width:min(100%,400px)}
+#result .two{position:sticky;bottom:-12px;background:var(--cream);padding:6px 0 8px;margin:0;z-index:1}#rrow{gap:6px}#rrow>div{display:grid;grid-auto-flow:row!important;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 4px;padding:4px 4px 5px;border-radius:16px}#rrow span{grid-column:1/-1;font-size:13px;text-align:center;margin:0}#rrow .ic,#rrow svg{width:26px!important;height:26px!important}#rrow b{font-size:20px}#rrow b.n{grid-column:1/-1}#rtrial p{text-align:left;margin:0}#rtrial p+p{margin-top:6px}
