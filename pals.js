@@ -27,8 +27,8 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
 
  function make(L,opt={}){
   if(OFF.size&&!make.raw){L={...L};for(const k in L)if(isOff(L[k]))L[k]=START[k]||EMPTY[k]}
-  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=byId(L.hat)||NO,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=byId(L.specs)||NO,K=byId(L.back)||NO,SU=byId(L.suit)||NO,SH=byId(L.shoes)||NO,HE=byId(L.held)||NO,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
-  [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout',ph=h==='phones';
+  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,WN=[L.hat,L.back,L.held,L.specs,L.shoes,L.suit].map(i=>byId(i)||NO),PT=WN.some(x=>x.mk&&x.mk.y)?Parts.plan(...WN):{H:WN[0],K:WN[1],HE:WN[2],G:WN[3],SH:WN[4],SU:WN[5],more:[],list:[]},CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=PT.H,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=PT.G,K=PT.K,SU=PT.SU,SH=PT.SH,HE=PT.HE,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
+  [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout'||!!PT.cover,ph=h==='phones';
   const KP=byId(L.pal),MK=KP&&KP.mk,furC=MK&&MK.c[0]||C.v||KN[0],fur=mat(furC),pale=mat(KN[2]),scarf=mat(MK&&MK.c[1]||(C.v?C.w:KN[1])),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
   const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:KD};
   // body: one smooth bean with a tummy patch that sits flush
@@ -76,7 +76,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
    if(P==='axo')for(let i=0;i<3;i++){const g=ear(s,.84,(big?.12:.34)-i*.28,ph?-.52:-.08,1.0+i*.42);ball(.12,pink,0,.26,0,g,.85,2.9,.75);ball(.13,pink,0,.52,0,g);for(const k of[-1,1])ball(.07,pink,k*.09,.34,0,g)}
    if(P==='frog'){ball(.37,fur,0,0,0,g);ball(.3,fur,-s*.04,-.24,-.02,g,1.1,1,1)}
   }
-  if(P==='chick'&&!big)for(const [x,r,h] of[[-.13,.45,1.7],[0,0,2.2],[.13,-.45,1.7]])ball(.1,fur,x,.9*ky,0,head,.9,h,.9).rotation.z=r;
+  const face0=head.children.length;if(P==='chick'&&!big)for(const [x,r,h] of[[-.13,.45,1.7],[0,0,2.2],[.13,-.45,1.7]])ball(.1,fur,x,.9*ky,0,head,.9,h,.9).rotation.z=r;
   if(Z){X.ear=ear;X.head=head;Zoo.build(head,tail,big,ph)}
   // face
   const spot=s=>P==='frog'?[s*(EP[0]*kx+.01),EP[1]*ky+.07,EP[2]+.315]:on(s*.43,-.08,-.01),yaw=s=>P==='frog'?s*.12:s*.42;
@@ -94,6 +94,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   else if(P==='frog'){arc(.3,.03,dark,...on(0,-.1,.02),head,true);for(const s of[-1,1])ball(.03,dark,...on(s*.07,.08,.005),head,1,1,.5)}
   else if(P==='koala'){ball(.17,dark,...on(0,-.15,.03),head,.85,1.3,.75);arc(.085,.024,dark,...on(0,-.42,.03),head,true)}
   else{ball(muz||P==='fox'||P==='lion'?.085:.06,muz||P==='fox'?dark:pink,0,-.2,on(0,-.2)[2]+(muz?.14:.01),head,1.3,.9,.75);if(P==='axo')arc(.14,.027,dark,...on(0,-.28,.025),head,true);else for(const s of[-1,1])arc(.064,.023,dark,s*.064,-.3,on(0,-.3)[2]+(muz?.135:.02),head,true)}}
+  X.face=head.children.slice(face0);X.spot=spot;X.yaw=yaw;X.head=head;
   // hats are sunk into the head a little so no gap shows
   const hat=group(0,.7*ky,.04,head),m=mat(H.w||'#fff');hat.part='hat';if(P==='frog'&&!ph&&h!=='halo'){hat.position.set(0,.71*ky,h==='bow'||h==='flower'?-.02:-.13);hat.scale.setScalar(h==='wizard'?.7:.8);hat.rotation.x=-.06}else if(P==='lion'){hat.position.z=h==='sprout'?.24:.1;if(h==='halo')hat.position.set(0,.84,.22)}
   if(Gear.hat[h]){X.hat=hat;X.m=m;X.head=head;o.hatG=hat;o.hatV=h;if(P==='lion'&&Gear.tiny.includes(h))hat.position.z=.26;if(h==='antenna')o.wob=hat;Gear.hat[h](X)}
@@ -118,7 +119,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
     if(P!=='frog'&&!(G.v==='mono')){const a=add(new T.TorusGeometry(1,.026,8,seg(26),1.02),gm,0,-.06,.03,head);a.scale.set(HX+.03,HZ+.05,1);a.rotation.set(Math.PI/2,0,s>0?-.12:Math.PI-.9)}}
    if(G.v==='dive')tube(P==='frog'?[[.66,.62,.5],[.98,.5,.3],[1.02,1.0,.2],[1.0,1.35,.2]]:[[.5,-.4,.86],[.95,-.3,.62],[1.13*kx,.2,.42],[1.08*kx,.95,.36]],.06,mat('#ffa53d'),head);if(G.v!=='mono')tube(P==='frog'?[[-.24,.83,.62],[0,.88,.64],[.24,.83,.62]]:[[-.17,-.06,1.03],[0,-.01,1.06],[.17,-.06,1.03]],.028,gm,head);if(G.mk)dressNew(head,nG,G)}
   // things on the back, shaped to each body
-  const km=mat(K.w||'#fff',{side:T.DoubleSide}),bk=group(0,0,0,me),fat=SU.v==='none'||SU.v==='apron'?1:SU.v==='mrcoat'?1.12:1.07;bk.scale.set(bw*fat,bh,bd*fat);
+  for(const K of[PT.K,...PT.more]){const km=mat(K.w||'#fff',{side:T.DoubleSide}),bk=group(0,0,K!==PT.K&&(o.cape||K.v==='cape')?-.16:0,me),fat=SU.v==='none'&&!PT.body||SU.v==='apron'?1:SU.v==='mrcoat'?1.12:1.07;bk.scale.set(bw*fat,bh,bd*fat);
   const strap=mm=>{for(const s of[-1,1]){const t=add(new T.TorusGeometry(1,.075,10,seg(40)),mm,s*.33,.64,-.01,bk);t.rotation.y=Math.PI/2;t.scale.set(.51,.555,1)}};
   if(Gear.back[K.v]){Object.assign(X,{bk,km,strap});Gear.back[K.v](X)}
   if(K.v==='pack'){strap(gold);ball(.46,km,0,.66,-.6,bk,1.05,1.1,.72);ball(.3,gold,0,.52,-.84,bk,1.1,.75,.55);ball(.3,km,0,.98,-.6,bk,1.2,.45,.85);ball(.05,km,0,.62,-1,bk)}
@@ -129,10 +130,11 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   if(K.v==='wings')o.flap=[-1,1].map(s=>{const g=group(s*.2,.8,-.5,bk);g.s=s;ball(.14,km,s*.06,0,0,g);for(const [x,y,r,a] of[[.55,.3,.4,.46],[.55,.02,.38,.06],[.44,-.22,.3,-.36]])ball(r,km,s*x,y,0,g,1.45,.62,.3).rotation.z=s*a;return g});
   // the balloon string starts in the left hand
   if(K.v==='balloon'){o.kite=group(0,0,0,me);tube([[0,-.06,0],[-.3,.45,-.02],[-.52,1.1,-.06],[-.56,1.75,-.08]],.016,dark,o.kite);const b=mat(K.w,{roughness:.25});ball(.42,b,-.6,2.2,-.08,o.kite,1,1.16,1);ball(.07,b,-.56,1.74,-.08,o.kite);ball(.07,mat('#ffe3dc'),-.73,2.38,.25,o.kite,.7,1.3,.4)}
-  if(K.mk)Craft.dressBack(o,bk,K,X,low);
+  if(K.mk)Craft.dressBack(o,bk,K,X,low)}
+  const PL=PT.list.length||PT.H!==WN[0]||WN[5].mk?(X.skull=head.children[0],PT.H0=WN[0],Parts.build(X,PT,low)):null;
   if(MK){X.head=head;Craft.fur(o,KP,fur,X,low)}o.earAt=o.ears.map(e=>[e.position.x-Math.sin(e.rotation.z)*.35,e.position.y+Math.cos(e.rotation.z)*.35,e.position.z+.05]);
   sway(o,0,0,0);
-  low=false;if(!opt.low&&[KP,H,G,K,HE,SH].some(x=>x&&x.mk))Craft.halo(o,L);return o;
+  low=false;if(!opt.low&&[KP,H,G,K,HE,SH].some(x=>x&&x.mk))Craft.halo(o,L);if(PL)PL();return o;
  }
  // cape cloth, balloon string and wings follow the pal; call it every frame
  const hv=new T.Vector3();
