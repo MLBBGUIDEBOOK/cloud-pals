@@ -49,12 +49,12 @@ const Bar=(()=>{
  // where everybody is now
  function show(W,G,R,run){if(!L.length)return;const E=$('track'),w=E.clientWidth;if(!w)return;const n=L.length,you=E.classList.contains('big')?46:40,f=30,pad=you/2+2,wd=w-pad*2-(kind==='race'?16:0),now=W.time,mv=[];
   const race=kind==='race',z0=G.deep?0:5,len=race?z0-(G.deep?W.finishY:W.finishZ):1;
-  if(kind==='race'||kind==='score'){const sc=L.map(l=>l.c.score||0),lo=Math.min(0,...sc),hi=Math.max(lo+4,...sc);for(const l of L){const c=l.c;l.u=race?c.done?1:clamp((W.rev?c.z-W.finishZ:z0-(G.deep?c.y:c.z))/len,0,.985):(c.score-lo)/(hi-lo);if(c.out&&!c.done){l.off=true}else l.off=false}
+  if(kind==='race'||kind==='score'){const sc=L.map(l=>l.c.score||0),lo=Math.min(0,...sc),hi=Math.max(lo+4,...sc);for(const l of L){const c=l.c;l.u=race?c.done?1:G.lap?clamp(G.lap(c,W),0,.985):clamp((W.rev?c.z-W.finishZ:z0-(G.deep?c.y:c.z))/len,0,.985):(c.score-lo)/(hi-lo);if(c.out&&!c.done){l.off=true}else l.off=false}
    // faces may overlap a little, not completely
    const s=[...L].sort((a,b)=>a.u-b.u||R.indexOf(b.c)-R.indexOf(a.c)),gap=Math.min(15,wd/Math.max(1,n-1)*.9);let p=-99;for(const l of s){l.t=Math.max(l.u*wd,p+(l.c===W.me?gap*1.2:gap));p=l.t}p=wd+gap;for(const l of s.reverse()){l.t=Math.min(l.t,p-gap);p=l.t}}
   else if(kind==='last'){const s=L.filter(l=>{if(l.c.out&&!l.out)l.out=now+.001;l.off=!!l.c.out;return!l.out||now-l.out<1.4}),step=Math.min(42,wd/Math.max(1,s.length-1)),x0=(wd-step*(s.length-1))/2;s.forEach((l,i)=>l.t=x0+i*step);for(const l of L)l.gone=l.off&&!s.includes(l)}
   else{const nt=Math.max(1,...L.map(l=>l.c.team+1)),cw=wd/nt;for(let k=0;k<nt;k++){const s=L.filter(l=>l.c.team===k),step=Math.min(34,(cw-26)/Math.max(1,s.length-1)),x0=cw*(k+.5)-step*(s.length-1)/2;s.forEach((l,i)=>{l.t=x0+i*step;l.off=!!l.c.out;l.gone=false})}}
-  const go=run&&(race?R[0]&&(W.rev?R[0].z-W.finishZ:z0-(G.deep?R[0].y:R[0].z))/len>.03||W.order.length:kind==='last'?R.filter(c=>!c.out).length===1:R[0]&&R[0].score>0);hopT-=.12;
+  const go=run&&(race?R[0]&&G.lap?W.time>3||W.order.length:R[0]&&(W.rev?R[0].z-W.finishZ:z0-(G.deep?R[0].y:R[0].z))/len>.03||W.order.length:kind==='last'?R.filter(c=>!c.out).length===1:R[0]&&R[0].score>0);hopT-=.12;
   for(const l of L){const c=l.c,i=R.indexOf(c);if(Math.abs(l.t-l.x)>.6){l.x=l.t;l.e.style.transform=`translateX(${(pad+l.t).toFixed(1)}px)`}l.e.style.zIndex=c===W.me?40:l.off?1:30-i;l.e.classList.toggle('off',!!l.off);l.e.classList.toggle('gone',!!l.gone);l.e.classList.toggle('one',!!go&&i===0);
    if(run&&(race||kind==='score')&&was.length&&i<was.indexOf(c)&&now>l.hop&&!S.calm){l.hop=now+1.1;const b=l.e.firstChild;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}}
   if(run&&(!was.length||now>w0||now<w0-3)){was=[...R];w0=now+.1}}
@@ -274,7 +274,7 @@ const Game=(()=>{
  const slowmo=t=>{if(!S.calm&&!fast&&!NET)slow=t};
  const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
  function rank(){if(tm())return Coop.rank(W);const P=W.players,t=(a,b)=>b.score-a.score||a.at-b.at||a.luck-b.luck;
-  if(G.type==='race')return[...W.order,...P.filter(c=>!c.done).sort(G.deep?(a,b)=>a.out-b.out||a.y-b.y:(a,b)=>a.out-b.out||(rev?b.z-a.z:a.z-b.z))];
+  if(G.type==='race')return[...W.order,...P.filter(c=>!c.done).sort(G.lap?(a,b)=>a.out-b.out||G.lap(b,W)-G.lap(a,W):G.deep?(a,b)=>a.out-b.out||a.y-b.y:(a,b)=>a.out-b.out||(rev?b.z-a.z:a.z-b.z))];
   if(G.type==='last'){const f=G.tie?(a,b)=>G.tie(a,b,W)||t(a,b):t;return[...P.filter(c=>!c.out).sort(f),...[...W.outs].sort((a,b)=>b.outAt-a.outAt||f(a,b))]}
   if(G.type==='team'){const w=G.lead(W);return[...P].sort((a,b)=>(b.team===w)-(a.team===w)||t(a,b))}return[...P].sort(t)}
  W.far=afar;W.turn=a=>{yaw=ty=rest=a};W.veil=o=>{o.material=veil(o.material);return o};W.grab=c=>c.grab=.45;W.rank=rank;W.score=(c,n)=>{if(afar(c))return;c.score+=n;c.at=W.time};
