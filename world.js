@@ -277,7 +277,7 @@ const Game=(()=>{
   if(G.type==='race')return[...W.order,...P.filter(c=>!c.done).sort(G.deep?(a,b)=>a.out-b.out||a.y-b.y:(a,b)=>a.out-b.out||(rev?b.z-a.z:a.z-b.z))];
   if(G.type==='last'){const f=G.tie?(a,b)=>G.tie(a,b,W)||t(a,b):t;return[...P.filter(c=>!c.out).sort(f),...[...W.outs].sort((a,b)=>b.outAt-a.outAt||f(a,b))]}
   if(G.type==='team'){const w=G.lead(W);return[...P].sort((a,b)=>(b.team===w)-(a.team===w)||t(a,b))}return[...P].sort(t)}
- W.far=afar;W.veil=o=>{o.material=veil(o.material);return o};W.grab=c=>c.grab=.45;W.rank=rank;W.score=(c,n)=>{if(afar(c))return;c.score+=n;c.at=W.time};
+ W.far=afar;W.turn=a=>{yaw=ty=rest=a};W.veil=o=>{o.material=veil(o.material);return o};W.grab=c=>c.grab=.45;W.rank=rank;W.score=(c,n)=>{if(afar(c))return;c.score+=n;c.at=W.time};
  // ---- a round from start to finish ----
  let nearW=null;const BYE=1.9;let introT=0,soft=1,eyeW=null,slowK=1,fovS=0,closeN=0;function phaseTo(p){const o=phase;W.phase=phase=p;phaseT=0;if(demo||fast)return;document.body.classList.toggle('intro',p==='fly');if(p!==o&&['podium','replay','show'].includes(p)){if(!Cine.melted())Cine.cut();fovS=0}else if((p==='how'||p==='fly'&&o!=='how')&&!Cine.melted()&&!Show.grown())Cine.cut()}
  // the last picture of this scene, kept to melt into the next one
