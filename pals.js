@@ -27,7 +27,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
 
  function make(L,opt={}){
   if(OFF.size&&!make.raw){L={...L};for(const k in L)if(isOff(L[k]))L[k]=START[k]||EMPTY[k]}
-  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,WN=[L.hat,L.back,L.held,L.specs,L.shoes,L.suit].map(i=>byId(i)||NO),PT=WN.some(x=>x.mk&&x.mk.y)?Parts.plan(...WN):{H:WN[0],K:WN[1],HE:WN[2],G:WN[3],SH:WN[4],SU:WN[5],more:[],list:[]},CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=PT.H,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=PT.G,K=PT.K,SU=PT.SU,SH=PT.SH,HE=PT.HE,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
+  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,WN=[L.hat,L.back,L.held,L.specs,L.shoes,L.suit].map(i=>byId(i)||NO),PT=WN.some(x=>x.mk&&(x.mk.y||x.mk.z))?Parts.plan(...WN):{H:WN[0],K:WN[1],HE:WN[2],G:WN[3],SH:WN[4],SU:WN[5],more:[],list:[]},CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=PT.H,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=PT.G,K=PT.K,SU=PT.SU,SH=PT.SH,HE=PT.HE,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
   [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout'||!!PT.cover,ph=h==='phones';
   const KP=byId(L.pal),MK=KP&&KP.mk,furC=MK&&MK.c[0]||C.v||KN[0],fur=mat(furC),pale=mat(KN[2]),scarf=mat(MK&&MK.c[1]||(C.v?C.w:KN[1])),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
   const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:KD};
@@ -45,7 +45,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   // everything an item needs to fit this pal
   if(Gear.shoes[SH.v])o.legs.forEach((g,i)=>{const n=g.children.length;Gear.shoes[SH.v](X,g,mat(SH.w),i?1:-1);if(SH.mk)dressNew(g,n,SH)});
   if(Gear.suit[SU.v]){Gear.suitTools(X);Gear.suit[SU.v](X)}
-  if(Gear.held[HE.v]){o.hold=group(0,0,0,me);const g=group(0,0,0,o.hold);Gear.held[HE.v](X,g,mat(HE.w));if(HE.mk)Craft.dress(g,HE,low)}
+  if(HE.z){o.hold=group(0,0,0,me);const g=group(0,0,0,o.hold);g.made=1;Craft.shapes(g,HE.z,low)}else if(Gear.held[HE.v]){o.hold=group(0,0,0,me);const g=group(0,0,0,o.hold);Gear.held[HE.v](X,g,mat(HE.w));if(HE.mk)Craft.dress(g,HE,low)}
   // tails (long ones swing to the side when something is worn on the back)
   const tail=o.tail=group(0,.42*bh,-.5*bd,me);if(long&&K.v!=='none'&&K.v!=='balloon'){tail.position.set(.42*bw,.34,-.16);tail.scale.setScalar(.85)}
   if(P==='bunny')ball(.23,pale,0,0,-.06,tail);else if(P==='bear'||P==='koala')ball(.16,fur,0,0,-.02,tail);else if(P==='chick')for(const [r,y,z] of[[.17,.02,-.04],[.12,.16,-.1]])ball(r,fur,0,y,z,tail,1,1.1,1);
