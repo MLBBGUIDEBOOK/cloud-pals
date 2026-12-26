@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cloud pals party game</title>
 <script>addEventListener('error',function(e){var t=e.target,n=t&&(t.src||t.href);if(!n||!/SCRIPT|LINK/.test(t.tagName))return;var f=n.split('/').pop().split('?')[0],go=function(){var o=document.getElementById('oops');if(!o||o.dataset.f)return;o.dataset.f=f;o.hidden=false;o.textContent='One game file is missing: '+f+'. Upload it next to index.html, wait 2 minutes, then open the link again.'};document.getElementById('oops')?go():addEventListener('DOMContentLoaded',go)},true)</script>
-<link rel="stylesheet" href="style.css?v=053d8993">
+<link rel="stylesheet" href="style.css?v=a81b84a4">
 <style>
 html,body{height:100%;margin:0;overflow:hidden;background:linear-gradient(#0d57c2,#3f9df0 55%,#cfeeff)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -96,7 +96,7 @@ const stdKey=e=>{const k=e.key.toLowerCase(),o=KEYS0.find(x=>keyNow(x[0])===k);r
 <div id="shsay" role="status" hidden></div><div id="vote" role="dialog" aria-label="Vote" hidden></div><div id="rep" role="status" hidden></div><button class="puff" id="shskip" hidden>Skip</button><div id="shfade"></div><canvas id="still" aria-hidden="true"></canvas><div id="vgrow" hidden></div><div id="cut"></div>
 <div id="how" hidden><small>How to play</small><h2 id="howname"></h2><p id="howgoal"></p><div id="howkeys" class="keys2"></div><div class="fline"><i id="howbar"></i></div><small><span class="tt">Tap to start</span><span class="kk">Click or press Space</span></small></div>
 <div id="pausebox" hidden><div class="fcard"><h2>Paused</h2><label>Music<input type="range" id="pmusic" min="0" max="100"></label><label>Sound effects<input type="range" id="pfx" min="0" max="100"></label><button class="puff mint big" id="presume">Resume</button><button class="puff big" id="pbug">Report a bug</button><button class="puff big" id="pquit">Quit match</button></div></div>
-<button class="puff" id="hbuild" aria-pressed="false" hidden><img class="ic" alt="" data-ic="blocks">Build</button><div id="hbar" role="group" aria-label="Build" hidden></div><button class="puff" id="sayb" hidden>Say</button><div id="saybox" role="group" aria-label="Messages" hidden></div><div id="hvote" role="group" aria-label="Give stars" hidden></div>
+<button class="puff" id="hbuild" aria-pressed="false" hidden><img class="ic" alt="" data-ic="blocks">Build</button><div id="hbar" role="group" aria-label="Build" hidden></div><button class="puff" id="sayb" hidden>Say</button><button class="puff mint" id="hfeed" hidden>Feed</button><div id="saybox" role="group" aria-label="Messages" hidden></div><div id="hvote" role="group" aria-label="Give stars" hidden></div>
 <div id="leavebox" role="alertdialog" aria-labelledby="lvt" hidden><div class="fcard"><h2 id="lvt">Leave this match?</h2><ul id="lvlist"></ul><div class="two"><button class="puff" id="lvgo">Leave</button><button class="puff mint" id="lvstay">Stay</button></div></div></div>
 <div id="rejoin" role="alertdialog" aria-labelledby="rjt"><div class="fcard"><img id="rjpic" alt=""><h2 id="rjt">Your match is still going</h2><p id="rjwhat"></p><div class="ring" id="rjring"><b id="rjleft"></b></div><p id="rjnote"></p><div class="two"><button class="puff" id="rjno">Leave</button><button class="puff mint" id="rjgo">Rejoin</button></div></div></div>
 <section id="wui" aria-label="Prize wheel"><button class="puff dotb" id="wback" aria-label="Back"><svg viewBox="0 0 40 40"><path d="M25 8 12 20l13 12" stroke="#6b3f1d" stroke-width="6.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="puff" id="wchance">Chances</button>
@@ -207,8 +207,8 @@ else{
 }
 </script><script src="three.js?v=eb854986"></script>
 <script src="pictures.js?v=82118d7e"></script>
-<script src="pals.js?v=594c1548"></script>
-<script src="world.js?v=c72a72b2"></script>
+<script src="pals.js?v=25b152ee"></script>
+<script src="world.js?v=fac711b1"></script>
 <script src="games.js?v=bf09fa31"></script>
-<script src="menus.js?v=a7b544fb"></script>
+<script src="menus.js?v=c52d9d31"></script>
 </body></html>

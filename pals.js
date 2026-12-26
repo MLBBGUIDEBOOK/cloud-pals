@@ -150,8 +150,8 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   if(o.fan)o.fan.rotation.z=-t*(3+Math.min(1,sp)*14);if(o.spin)o.spin.rotation.y=t*.7;if(o.key)o.key.rotation.z=t*2.4;
   if(o.flap)o.flap.forEach(g=>g.rotation.y=g.s*(.35+Math.sin(t*(5+Math.min(1,sp+Math.abs(vy)*.2)*13))*.3));
  }
- function pet(id,pw){if(OFF.size&&!make.raw){if(isOff(id))id='p0';if(isOff(pw))pw='pw0'}
-  const Q=byId(id),v=Q?Q.v:'none';if(v==='none')return null;if(v==='baby')return baby(Q,pw);low=false;const g=group(0,0,0),m=mat(Q.w),dark=mat('#3d2114',{roughness:.2}),blush=mat('#ff8f9c'),gold=mat('#ffd45e'),sky=mat('#a9e4fa',{transparent:true,opacity:.88});let z=.27,fx=0,fy=0;
+ function pet(id,pw,cl){if(OFF.size&&!make.raw){if(isOff(id))id='p0';if(isOff(pw))pw='pw0'}
+  const Q=byId(id),v=Q?Q.v:'none';if(v==='none')return null;if(v==='baby')return baby(Q,pw);low=false;const g=group(0,0,0),m=mat(cl||Q.w),dark=mat('#3d2114',{roughness:.2}),blush=mat('#ff8f9c'),gold=mat('#ffd45e'),sky=mat('#a9e4fa',{transparent:true,opacity:.88});let z=.27,fx=0,fy=0;
   if(v==='star'){add(shape('star',.24),m,0,0,-.07,g).scale.setScalar(.31);z=.095}
   if(v==='cloud'){[[0,.06,.29],[-.27,-.04,.22],[.27,-.04,.22],[-.12,-.09,.2],[.12,-.09,.2]].forEach(([x,y,r])=>ball(r,m,x,y,0,g));z=.27}
   if(v==='bee'){ball(.3,m,0,0,0,g,1.15,1,1);for(const x of[-.12,-.25]){const r=.3*Math.sqrt(1-(x/.345)**2),b=add(new T.TorusGeometry(r,.036,10,34),dark,x,0,0,g);b.rotation.y=Math.PI/2}add(petal(.06,.14,.3),dark,-.36,0,0,g).rotation.z=Math.PI/2;for(const s of[-1,1]){tube([[.12,.26,s*.07],[.17,.38,s*.09],[.25,.43,s*.1]],.014,dark,g);ball(.035,dark,.25,.43,s*.1,g)}g.wings=[-1,1].map(s=>{const w=group(-.05,.24,s*.07,g);ball(.19,sky,s*.1,.16,0,w,.75,1.2,.25);return w});fx=.1;z=.28}
