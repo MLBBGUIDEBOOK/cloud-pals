@@ -782,3 +782,5 @@ label.adsl input[type=range]{width:100%}
 /* club house and club life */
 .chi{background:var(--cream);border-radius:18px;padding:8px 14px!important;margin:0 0 8px!important;font-weight:700;text-align:center}.cgd{margin-bottom:10px}.cpal1 .fwho b{color:var(--cc)}.cnw span b{font-size:calc(16.5px*var(--tx,1))}.cnp{max-height:none;margin-bottom:10px}.cnp button[aria-pressed=true]{background:#ffd45e}
 .inhouse #mid{visibility:hidden!important}.inhouse #track{display:none!important}
+.cwar p{display:flex;justify-content:space-between;gap:10px;margin:2px 0!important}.cwb{height:16px;border-radius:9px;background:#ff9f7a;overflow:hidden}.cwb i{display:block;height:100%;background:var(--mint,#45d1ab);border-radius:9px 0 0 9px}.tpt{width:44px;height:44px;border-radius:50%;object-fit:cover}
+#tseek{background:#fffaf0}
