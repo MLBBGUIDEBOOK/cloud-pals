@@ -761,3 +761,12 @@ body.tdark.race:not(.podium)::after{content:'';position:fixed;inset:0;z-index:2;
 .potwin{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#ffe28f,#ffd1a6);border-radius:26px;padding:8px 16px;margin-bottom:10px}.potwin img{width:96px;height:96px;flex:none}.potwin div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.potwin b{font-size:calc(22px*var(--tx,1))}.potwin small{font-weight:700;color:#8a4a12}.evrow .potme{width:64px;height:64px;flex:none}.item.pot img{width:92px;height:92px}
 
 @media(max-width:700px) and (orientation:landscape){#panel[data-p=post] .types button{padding:0 4px;gap:3px;font-size:calc(12px*var(--tx,1));letter-spacing:-.2px}#panel[data-p=post] .types .ic{width:18px;height:18px}}
+
+/* club roles */
+.rchip{display:inline-flex!important;align-items:center;gap:4px;font-style:normal;font-weight:700;font-size:calc(14.5px*var(--tx,1));line-height:1.1;border-radius:14px;padding:3px 10px 3px 5px;color:#6b3f1d;white-space:nowrap}.rchip img{width:20px!important;height:20px!important;flex:none}.cline .rchip{font-size:calc(16px*var(--tx,1))}
+.cpal1{background:var(--cream);border-radius:22px;margin:0 0 8px;padding:0 0 9px}.cpal1 .fline2{margin:0;background:none;min-height:56px}.cpal1>small{display:flex;align-items:center;gap:10px;padding:0 14px;font-size:calc(14.5px*var(--tx,1))}
+.rpick,.rvote{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}.rpick button{min-height:44px;padding:2px 6px;border-radius:18px;background:#fffaf0}.rpick button[aria-pressed=true]{background:#ffd45e}.rvote{margin:8px 0 0}.rvote .puff{min-height:44px;padding:2px 16px 6px}
+.rjoin{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:8px}.rjoin .setrow{margin:0;grid-template-columns:1fr;padding:9px 16px;gap:0}.rjoin .setrow[aria-pressed=true]{background:#ffd45e}
+.rready{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.rready .puff{min-height:52px;padding:4px 8px 8px}.rready .rchip{background:none!important;font-size:calc(16px*var(--tx,1))}
+.cver{width:20px;height:20px;vertical-align:-3px;margin-left:5px}.cmake>.rchip{align-self:center;max-width:46%}
+#rnew svg,#rok svg{width:24px;height:24px;vertical-align:-5px}
