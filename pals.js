@@ -1327,9 +1327,9 @@ const Snd=(()=>{
 // ==== Comfort: bigger text, shapes next to colours, less shaking and flashing, and where the buttons sit ====
 const Comfort=(()=>{
  // the buttons belong to this phone or tablet, the rest is saved with the account
- const KEY='cp_btn',B={left:false,size:100,see:0,jump:1};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');B.left=o.left===true;if(Number.isFinite(o.size))B.size=Math.max(80,Math.min(140,o.size));if(Number.isFinite(o.see))B.see=Math.max(0,Math.min(70,o.see));if([1,1.35,1.7].includes(o.jump))B.jump=o.jump}catch(e){}
+ const KEY='cp_btn',B={left:false,size:100,see:0,jump:1,pos:{}};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');B.left=o.left===true;if(Number.isFinite(o.size))B.size=Math.max(80,Math.min(140,o.size));if(Number.isFinite(o.see))B.see=Math.max(0,Math.min(70,o.see));if([1,1.35,1.7].includes(o.jump))B.jump=o.jump;for(const k of['jump','dive','usepw','hbtns']){const p=o.pos&&o.pos[k];if(p&&[p.x,p.y,p.k].every(Number.isFinite))B.pos[k]={x:Math.max(0,Math.min(1,p.x)),y:Math.max(0,Math.min(1,p.y)),k:Math.max(.7,Math.min(1.8,p.k))}}}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}apply()};
- function apply(){const h=document.documentElement,s=h.style;h.classList.toggle('lefty',B.left);s.setProperty('--bs',B.size/100);s.setProperty('--js',B.jump);s.setProperty('--bo',1-B.see/100);if(typeof S!=='object')return;s.setProperty('--tx',[1,1.12,1.24][S.txt]||1);h.classList.toggle('shapes',!!S.cb);h.classList.toggle('soft',!!S.soft)}
+ function apply(){const h=document.documentElement,s=h.style;h.classList.toggle('lefty',B.left);s.setProperty('--bs',B.size/100);s.setProperty('--js',B.jump);s.setProperty('--bo',1-B.see/100);if(typeof S!=='object')return;s.setProperty('--tx',[1,1.12,1.24][S.txt]||1);h.classList.toggle('bigt',S.txt>0);h.classList.toggle('shapes',!!S.cb);h.classList.toggle('soft',!!S.soft)}
  const side=run=>run!==B.left?'left':'right',Side=run=>run!==B.left?'Left side':'Right side';
  // each team has its own shape: circle, triangle, square and star
  const PTS=[null,[[0,1.12],[1,-.62],[-1,-.62]],[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,r=i%2?.52:1.15;return[Math.sin(a)*r,Math.cos(a)*r]})];
