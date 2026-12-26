@@ -770,3 +770,11 @@ body.tdark.race:not(.podium)::after{content:'';position:fixed;inset:0;z-index:2;
 .rready{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.rready .puff{min-height:52px;padding:4px 8px 8px}.rready .rchip{background:none!important;font-size:calc(16px*var(--tx,1))}
 .cver{width:20px;height:20px;vertical-align:-3px;margin-left:5px}.cmake>.rchip{align-self:center;max-width:46%}
 #rnew svg,#rok svg{width:24px;height:24px;vertical-align:-5px}
+
+/* club logos */
+label.adsl input[type=range]{width:100%}
+.clogo{border-radius:50%;box-shadow:0 0 0 3px #fffaf0,0 3px 8px #6b3f1d33;object-fit:cover}.lwait{display:contents}.fline2 .clogo{width:46px;height:46px;margin:3px}.ctop .clogo{width:62px;height:62px;margin:3px}
+.hsw3{display:flex;gap:8px;margin:0 0 10px}.hsw3 button{flex:1;min-height:46px;border-radius:20px;background:#ffe6a3;font-size:calc(17px*var(--tx,1));font-weight:700}.hsw3 button[aria-pressed=true]{background:#ffc04d}
+.lgw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}.lge{text-align:center}.lge canvas{position:static;height:auto;width:min(100%,210px);aspect-ratio:1;border-radius:50%;touch-action:none;box-shadow:0 0 0 4px #fffaf0,0 0 0 7px #f0d9a0;cursor:grab;display:block;margin:7px auto}.lge small{font-size:calc(14px*var(--tx,1));line-height:1.2;display:block}.lgv{text-align:center;display:grid;justify-items:center;gap:8px}.lgv img{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 4px #fffaf0,0 4px 12px #6b3f1d44}.lgv .puff{margin:0;width:100%}
+.lgs button{width:48px;height:48px}.lgs svg{width:100%;height:100%;display:block}.lgp canvas{position:static;width:44px;height:44px;border-radius:12px;display:block}.lgp button{width:54px;height:54px;padding:5px}.lgc button{width:44px!important;height:44px!important}.lgl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.lgl .puff{min-height:44px;padding:2px 16px 6px;font-size:calc(16px*var(--tx,1))}
+@media(max-height:480px){.lge canvas{width:min(100%,170px)}.lgv img{width:84px;height:84px}.lgv{gap:5px}}
