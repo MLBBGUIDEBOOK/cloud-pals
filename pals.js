@@ -22,15 +22,15 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   bunny:['#ffe7cd','#ff8a9a','#fff6dd',[.9,1.05,.92],[.98,.92,.92],.95],kitty:['#ffc08a','#48b9a0','#fff0c4',[.88,1,.9],[1.07,.84,.92],.9],bear:['#b98468','#ffd98a','#f3d3a4',[1.16,1.02,1.1],[1.07,.9,.95],1.15],
   puppy:['#f6d6a2','#ff7f6e','#fff0c4',[1,1,1],[1,.9,.95],1],chick:['#ffe066','#4aa7e8','#fff3b8',[1.14,.9,1.12],[.95,.9,.92],1.12],axo:['#ff9fb4','#2fbfd0','#ffdfd8',[.88,1,.88],[1.15,.82,.9],.88],
   pig:['#ffb59c','#3fbf9b','#ffe0cc',[1.18,.96,1.14],[1.05,.88,.93],1.05],frog:['#9fdc68','#ff8a5c','#f0f7b0',[1.05,.86,1],[1.2,.8,.92],.92],croaks:['#27b89a','#ff6f61','#ffe7a3',[1.04,1.0,1],[1.14,.77,.89],1],koala:['#aebbc8','#ff7383','#e6ebe4',[1.02,.94,1.02],[1.1,.92,.92],1.05],
-  fox:['#ff9c45','#3fbf9b','#fff0c4',[.86,1.08,.88],[1.05,.82,.95],.85],lion:['#ffcf6b','#4aa7e8','#fff0c4',[1.08,1.04,1.04],[1,.88,.93],1.1]};
+  fox:['#ff9c45','#3fbf9b','#fff0c4',[.86,1.08,.88],[1.05,.82,.95],.85],facet:['#ff9340','#7a4fb0','#fffdf8',[.9,1.1,.9],[1.05,.84,.95],.88],lion:['#ffcf6b','#4aa7e8','#fff0c4',[1.08,1.04,1.04],[1,.88,.93],1.1]};
  let HX=1.04,HY=.88,HZ=.93;const on=(x,y,out=0)=>[x,y,Math.sqrt(Math.max(0,1-(x/HX)**2-(y/HY)**2))*HZ+out];
 
  function make(L,opt={}){
   if(OFF.size&&!make.raw){L={...L};for(const k in L)if(isOff(L[k]))L[k]=START[k]||EMPTY[k]}
-  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,WN=[L.hat,L.back,L.held,L.specs,L.shoes,L.suit].map(i=>byId(i)||NO),PT=WN.some(x=>x.mk&&(x.mk.y||x.mk.z))?Parts.plan(...WN):{H:WN[0],K:WN[1],HE:WN[2],G:WN[3],SH:WN[4],SU:WN[5],more:[],list:[]},CR=KD==='croaks',P=CR?'frog':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=PT.H,EY=byId(L.eyes)||byId('e0'),E=EY.v,G=PT.G,K=PT.K,SU=PT.SU,SH=PT.SH,HE=PT.HE,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
+  low=!!opt.low;const NO={v:'none'},KD=byId(L.pal).v,WN=[L.hat,L.back,L.held,L.specs,L.shoes,L.suit].map(i=>byId(i)||NO),PT=WN.some(x=>x.mk&&(x.mk.y||x.mk.z))?Parts.plan(...WN):{H:WN[0],K:WN[1],HE:WN[2],G:WN[3],SH:WN[4],SU:WN[5],more:[],list:[]},CR=KD==='croaks',FX=KD==='facet',P=CR?'frog':FX?'fox':KD,KN=KIN[KD],C=byId(L.outfit)||{v:null},H=PT.H,EY=byId(L.eyes)||byId('e0'),E=FX?'big':EY.v,G=PT.G,K=PT.K,SU=PT.SU,SH=PT.SH,HE=PT.HE,h=H.v,Z=Zoo.def[P],long=Z?!!Z.long:P==='fox'||P==='kitty'||P==='lion';
   [HX,HY,HZ]=KN[4];const [bw,bh,bd]=KN[3],kx=HX/1.04,ky=HY/.88,dz=HZ-.93,big=!['none','bow','flower','sprout','phones',...Gear.tiny].includes(h)&&!(h==='halo'&&P!=='bunny')||P==='frog'&&!['none','phones'].includes(h)||P==='bunny'&&h==='sprout'||!!PT.cover,ph=h==='phones';
   const KP=byId(L.pal),MK=KP&&KP.mk,furC=MK&&MK.c[0]||C.v||KN[0],fur=mat(furC),pale=mat(KN[2]),scarf=mat(MK&&MK.c[1]||(C.v?C.w:KN[1])),dark=mat('#3d2114',{roughness:.15}),white=new T.MeshBasicMaterial({color:0xffffff}),blush=mat('#ff8f9c',{roughness:1}),pink=mat('#ff9fb2'),orange=mat('#ff9f43'),brown=mat(P==='lion'?'#cf7f42':'#b5774a'),gold=mat('#ffc445',{roughness:.35});
-  const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:KD};
+  const root=group(0,0,0),pivot=group(0,1.15,0,root),me=group(0,-1.15,0,pivot),o={root,pivot,me,ears:[],lids:[],kind:FX?'fox':KD};
   // body: one smooth bean with a tummy patch that sits flush
   ball(.63,fur,0,.63*bh,0,me,bw,bh,.92*bd);ball(.44,pale,0,.57*bh,.235*bd,me,bw,1.04*bh,.88*bd);
   const X={low,seg,add,ball,orb,bit,group,tube,arc,petal,shape,mat,col,on,o,me,P,HX,HY,HZ,kx,ky,dz,bw,bh,bd,armK:KN[5],furC,dark,gold,pink,fur,pale,scarf,K:K.v,noSuit:SU.v==='none',sw:SU.w||'#ff9f86',hw:HE.w||'#ff9f86'};
@@ -39,7 +39,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   o.arms=[-1,1].map(s=>{const g=group(s*.46*bw,.88*bh,.05,me),q=KN[5];const a=ball(.175*q,fur,s*.1,-.17,.05,g,P==='chick'?.75:.95,1.65,P==='chick'?1.35:1);a.rotation.z=s*.3;g.s=s;return g})}
   // scarf wraps the neck and hides the join
   const ny=1.02*bh,sc=add(new T.TorusGeometry(.46,.135,seg(16),seg(44)),scarf,0,ny,.02,me);sc.rotation.x=Math.PI/2;sc.scale.set(1.04*Math.sqrt(bw),.98*Math.sqrt(bd),.95);
-  const kn=group(.2,ny-.06,.5*Math.sqrt(bd),me);ball(.12,scarf,0,0,0,kn,1,.9,.8);for(const [x,r] of[[-.06,-.22],[.07,.28]])ball(.1,scarf,x,-.17,.02,kn,.85,1.75,.45).rotation.z=r;if(Z&&Z.bare&&SU.v==='none')sc.visible=kn.visible=false;
+  const kn=group(.2,ny-.06,.5*Math.sqrt(bd),me);ball(.12,scarf,0,0,0,kn,1,.9,.8);for(const [x,r] of[[-.06,-.22],[.07,.28]])ball(.1,scarf,x,-.17,.02,kn,.85,1.75,.45).rotation.z=r;if(Z&&Z.bare&&SU.v==='none'||SU.v==='sircoat')sc.visible=kn.visible=false;
   // the newest pieces of a part go in a group of their own, so a made thing can be painted
   const dressNew=(to,n,x)=>{const q=new T.Group(),l=to.children.slice(n);to.add(q);for(const c of l)q.add(c);Craft.dress(q,x,low)};
   // everything an item needs to fit this pal
@@ -67,7 +67,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   for(const s of[-1,1]){const g=EP&&ear(s,...EP);
    if(P==='bunny'){ball(.24,fur,0,.55,0,g,1,2.7,.75);ball(.15,pink,0,.56,.098,g,1,2.7,.6)}
    if(P==='kitty'){add(petal(.36,.62,.32),fur,0,0,0,g).scale.z=.65;add(petal(.23,.42,.32),pink,0,.03,.13,g).scale.z=.5;for(const [y,r] of[[-.12,.16],[-.24,-.04]]){const w=ball(.17,dark,s*1.0*kx,y,.42,head,1,.075,.075);w.rotation.set(0,-s*.35,s*r)}}
-   if(P==='fox'){add(petal(.38,.8,.26),fur,0,0,0,g).scale.z=.6;add(petal(.24,.54,.28),pale,0,.03,.135,g).scale.z=.5;ball(.4,pale,s*.52*kx,-.33*ky,.33+dz,head,1,.8,.95)}
+   if(P==='fox'){add(petal(.38,.8,.26),fur,0,0,0,g).scale.z=.6;add(petal(.24,.54,.28),pale,0,.03,.135,g).scale.z=.5;ball(.4,pale,s*.52*kx,-.33*ky,.33+dz,head,1,.8,.95);if(FX){const br=mat('#5a3322');const pp=[],R=.0988;for(let i=0;i<=4;i++){const y=.36+i*.0853;pp.push([.38-.2812*y/.7012,y])}for(let i=1;i<=8;i++){const a=i/8*Math.PI/2;pp.push([Math.max(.0001,R*Math.cos(a)),.7012+R*Math.sin(a)])}const tp=add(new T.LatheGeometry(pp.map(q=>new T.Vector2(q[0]*1.045+.004,q[1]+.006)),seg(30)),br,0,0,0,g);tp.scale.z=.615;if(s>0){const q=group(.17,.2,.17,g);q.rotation.y=.25;const r=add(new T.TorusGeometry(.085,.022,8,20),gold,0,0,0,q);r.castShadow=false;const d=add(new T.SphereGeometry(.082,8,5),mat('#bfeeff',{roughness:.05,emissive:col('#5cc8ea'),emissiveIntensity:.35,flatShading:true}),0,0,.02,q);d.scale.z=.7;ball(.022,white,-.03,.035,.075,q)}}}
    if(P==='bear'||P==='lion'){ball(.31,fur,0,.04,0,g,1,1,.65);ball(.19,pink,0,.05,.13,g,1,1,.5)}
    if(P==='koala'){ball(.42,fur,0,.02,0,g,1,1,.55);ball(.28,pink,0,.02,.15,g,1,1,.5)}
    if(P==='pig'){const e=add(petal(.29,.44,.4),fur,0,.02,0,g);e.scale.z=.6;e.rotation.x=.45;const i=add(petal(.18,.29,.4),pink,0,.05,.1,g);i.scale.z=.5;i.rotation.x=.45}
@@ -82,7 +82,8 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   const spot=s=>P==='frog'?[s*(EP[0]*kx+.01),EP[1]*ky+.07,EP[2]+.315]:on(s*.43,-.08,-.01),yaw=s=>P==='frog'?s*.12:s*.42;
   for(const s of[-1,1]){const g=group(...spot(s),head);g.rotation.y=yaw(s);const open=E==='big'||E==='dots'||(E==='wink'&&s<0);
    if(!open)arc(.145,.042,dark,0,E==='sleepy'?.05:-.05,.05,g,E==='sleepy');
-   else{const e0=group(0,0,0,g),k=E==='dots'?.62:1;if(CR)ball(.265,mat('#fffaf0',{roughness:.3}),0,0,-.045,e0,1,1.04,.42);const e=CR?group(0,0,.045,e0):e0;if(CR)e.scale.setScalar(k===1?.8:.95);ball(.2*k,dark,0,0,0,e,.92,1.2,.42);const ec=EY.w||Z&&Z.eye;if(ec)ball(.145,mat(ec,{roughness:.2}),0,-.05,.035,e,.95,1.1,.42);if(k===1){ball(.074,white,-.06,.1,.075,e,1,1.1,.4);ball(.038,white,.065,-.08,.08,e,1,1,.4);ball(.02,white,.075,.06,.08,e,1,1,.4)}else ball(.035,white,-.035,.055,.05,e,1,1,.4);
+   else{const e0=group(0,0,0,g),k=E==='dots'?.62:1;if(CR)ball(.265,mat('#fffaf0',{roughness:.3}),0,0,-.045,e0,1,1.04,.42);const e=CR?group(0,0,.045,e0):e0;if(CR)e.scale.setScalar(k===1?.8:.95);ball(.2*k,dark,0,0,0,e,.92,1.2,.42);const ec=FX?'#4aa7f0':EY.w||Z&&Z.eye;if(ec)ball(.145,mat(ec,{roughness:.2}),0,-.05,.035,e,.95,1.1,.42);if(k===1){ball(.074,white,-.06,.1,.075,e,1,1.1,.4);ball(.038,white,.065,-.08,.08,e,1,1,.4);ball(.02,white,.075,.06,.08,e,1,1,.4)}else ball(.035,white,-.035,.055,.05,e,1,1,.4);
+    if(FX){const l=add(new T.SphereGeometry(.222,24,10,0,Math.PI*2,0,Math.PI*.44),mat('#f0842f'),0,0,.004,e0);l.scale.set(.96,1.2,.5);l.rotation.set(.16,0,-s*.1);const p=[];for(let i=0;i<=10;i++){const a=-1.25+i*.25;p.push([Math.sin(a)*.215,.046-Math.abs(a)*.012,Math.cos(a)*.112])}const q=tube(p,.016,dark,e0);q.rotation.z=-s*.1}
     const c=arc(.145,.042,dark,0,-.05,.05,g);c.visible=false;o.lids.push([e0,c])}
    const b=P==='fox'?ball(.16,blush,s*.72,-.2,.68+dz,head,1.05,.68,.35):ball(.17,blush,s*.72*kx,-.33*ky,.6,head,1.05,.68,.3);b.rotation.y=s*.62;
   }
@@ -93,7 +94,7 @@ const arc=(r,w,m,x,y,z,to,flip)=>{const o=add(new T.TorusGeometry(r,w,seg(10),se
   else if(CR){const J=(x,y,out=0)=>[x,y,.12+.79*Math.sqrt(Math.max(0,1-(x/.95)**2-((y+.2)/.53)**2))+out],p=[];ball(1,pale,0,-.2,.12,head,.95,.53,.79);for(let i=0;i<=12;i++){const x=-.5+i/12;p.push(J(x,-.1-.21*(1-(x/.5)**2),.008))}tube(p,.036,dark,head);for(const s of[-1,1]){ball(.07,blush,...J(s*.56,-.05,-.01),head,1,.8,.5);ball(.034,dark,...on(s*.1,.17,.005),head,1,.7,.5)}}
   else if(P==='frog'){arc(.3,.03,dark,...on(0,-.1,.02),head,true);for(const s of[-1,1])ball(.03,dark,...on(s*.07,.08,.005),head,1,1,.5)}
   else if(P==='koala'){ball(.17,dark,...on(0,-.15,.03),head,.85,1.3,.75);arc(.085,.024,dark,...on(0,-.42,.03),head,true)}
-  else{ball(muz||P==='fox'||P==='lion'?.085:.06,muz||P==='fox'?dark:pink,0,-.2,on(0,-.2)[2]+(muz?.14:.01),head,1.3,.9,.75);if(P==='axo')arc(.14,.027,dark,...on(0,-.28,.025),head,true);else for(const s of[-1,1])arc(.064,.023,dark,s*.064,-.3,on(0,-.3)[2]+(muz?.135:.02),head,true)}}
+  else{ball(muz||P==='fox'||P==='lion'?.085:.06,muz||P==='fox'?dark:pink,0,-.2,on(0,-.2)[2]+(muz?.14:.01),head,1.3,.9,.75);if(FX)tube([[-.13,-.315],[-.05,-.345],[.05,-.335],[.13,-.295],[.19,-.235]].map(([x,y])=>on(x,y,.018)),.02,dark,head);else if(P==='axo')arc(.14,.027,dark,...on(0,-.28,.025),head,true);else for(const s of[-1,1])arc(.064,.023,dark,s*.064,-.3,on(0,-.3)[2]+(muz?.135:.02),head,true)}}
   X.face=head.children.slice(face0);X.spot=spot;X.yaw=yaw;X.head=head;
   // hats are sunk into the head a little so no gap shows
   const hat=group(0,.7*ky,.04,head),m=mat(H.w||'#fff');hat.part='hat';if(P==='frog'&&!ph&&h!=='halo'){hat.position.set(0,.71*ky,h==='bow'||h==='flower'?-.02:-.13);hat.scale.setScalar(h==='wizard'?.7:.8);hat.rotation.x=-.06}else if(P==='lion'){hat.position.z=h==='sprout'?.24:.1;if(h==='halo')hat.position.set(0,.84,.22)}
@@ -407,6 +408,9 @@ if(T)(()=>{
  const puff=(X,ths,cs,gap,r=.095)=>ths.forEach((t,i)=>{const p=[];for(let k=0;k<=18;k++)p.push(X.at(gap+k/18*(2*PI-2*gap),t,.02));X.tube(p,r,mat(cs[i%cs.length]),X.me)}),
   arms=(X,c,c2,cuff)=>{X.sleeve(D(c),cuff,2.05);X.o.arms.forEach(a=>{const q=X.armK;X.ball(.205*q,mat(c),a.s*.06,-.03,.05,a);X.ball(.2*q,mat(c2),a.s*.1,-.17,.05,a,1.03,.8,1.06)})};
  Object.assign(Gear.suit,{
+  sircoat(X){const m=D('#9a6fd0'),d=mat('#5b3a8c'),w=D('#fffdf8');X.shell(w,0,2.15);const j=X.add(new T.SphereGeometry(1,X.seg(40),X.seg(24),PI/2+.34,2*PI-.68,.3,1.9),m,0,.63*X.bh,0,X.me);j.scale.set(.71*X.bw,.69*X.bh,.7*X.bd);X.sleeve(m,d,2.05);
+   for(const s of[-1,1]){const e=[];for(let i=0;i<=8;i++)e.push(X.at(s*(.36+(i>5?(i-5)*.05:0)),.8+i*.17,.075));X.tube(e,.03,d,X.me);const l=[];for(let i=0;i<=6;i++)l.push(X.at(s*(.62-i*.045),.62+i*.125,.075));X.tube(l,.085,d,X.me);X.ball(.1,w,...X.at(s*.2,.78,.07),X.me,1.25,.75,.5).rotation.z=-s*.55;for(let i=0;i<3;i++)X.ball(.043,X.gold,...X.at(s*.5,1.45+i*.25,.085),X.me,1,1,.6)}
+   const c=[];for(let i=0;i<=18;i++)c.push(X.at(.55+i/18*(2*PI-1.1),.64,.07));X.tube(c,.1,d,X.me);for(let i=0;i<3;i++)X.dot(0,1.1+i*.27,.026,mat('#e8dfd0'))},
   mrcoat(X){const j=X.add(new T.SphereGeometry(1,X.seg(36),X.seg(22),PI/2+.5,2*PI-1,.3,1.75),D('#fff0c4'),0,.63*X.bh,0,X.me);j.scale.set(.69*X.bw,.67*X.bh,.68*X.bd);puff(X,[.86,1.12,1.38,1.64,1.9],['#ff8a4c','#ffb066'],.56,.09);arms(X,'#ff8a4c','#ffb066',mat('#fff0c4'));const b=X.group(...X.at(-.85,1.24,.18),X.me);b.rotation.y=-.85;cyl(X,.13,.13,.05,X.gold,0,0,0,b).rotation.x=PI/2;star(X,.08,mat('#fff8e0'),0,0,.02,b,.1)},
   mrski(X){X.shell(D('#4aa7e8'),1.6,PI);X.shell(D('#ff8a4c'),0,1.72,1.02);X.hem(1.72,mat('#fff6e0'),.075,1.05);arms(X,'#ff8a4c','#ffb066',mat('#fff6e0'));const z=mat('#ffd45e'),p=[];for(let i=0;i<=24;i++)p.push(X.at(i/24*2*PI,i%2?1.22:1.42,.045));X.tube(p,.035,z,X.me);X.tube([X.at(0,.95,.05),X.at(0,1.12,.05),X.at(0,1.66,.05)],.026,X.gold,X.me);X.dot(-.75,1.02,.07,mat('#fff6e0'))},
   mrspring(X){X.shell(D('#fff3d2'),0,2.05);puff(X,[.98,1.3,1.62],['#8fd97a','#b4e89a'],.62,.07);X.sleeve(D('#fff3d2'),mat('#8fd97a'),1.7);X.hem(2.05,mat('#8fd97a'),.05);[[-.95,1.3,'#ffb1c4'],[.95,1.3,'#ffcf5c'],[2.3,1.3,'#fff8ee'],[-2.3,1.3,'#ff8fa8'],[1.6,1.62,'#fff8ee'],[-1.6,1.62,'#ffcf5c']].forEach(([a,t,c])=>{const f=Gear.bloom({mat,ball:X.bit,group:X.group},.55,c,...X.at(a,t,.15),X.me);f.rotation.y=a;f.rotateX(PI/2)});for(let i=0;i<3;i++)X.dot(0,1.05+i*.26,.035,X.gold)},
@@ -1148,7 +1152,7 @@ const Account=(()=>{
    if(u){const l=await Local.logIn(n,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}
    return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That password is not right')},
   // the official account is set up once, with a code that only works one time
-  async claim(c,p){const r=await rpc('claim',{c,p:await pre(p)});return r.e?says(r,'That code is not right, or it is too old'):seat(r)?{ok:true,code:r.code}:FULL},
+seal1:p=>pre(p),async claim(c,p){const r=await rpc('claim',{c,p:await pre(p)});return r.e?says(r,'That code is not right, or it is too old'):seat(r)?{ok:true,code:r.code}:FULL},
   async reset(n,c,p){const h=await pre(p),r=await rpc('reset',{n,c,p:h}),u=Local.has(n);if(!r.e)return seat(r)?{ok:true,code:r.code}:FULL;if(u){const l=await Local.reset(n,c,p);if(l.ok){if(r.e==='down'||r.e==='slow'){disk.set('cp_who',u.id);return l}return move(u,h)}if(r.e!=='wait')return l}return r.e==='none'?{ok:false,why:'There is no account with that username',field:'name'}:says(r,'That recovery code is not right')},
   // the player who is already in with a device account types the password once, and it moves online
   async lift(p){const u=me&&!me.s&&Local.has(me.name);if(!u)return{ok:false,why:WHY.bad};const l=await Local.logIn(u.name,p);return l.ok?move(u,await pre(p)):l},
